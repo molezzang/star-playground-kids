@@ -7,6 +7,7 @@ type Product = {
   icon: string;
   badge: string;
   query: string;
+  affiliateUrl?: string;
 };
 
 type StoreCategory = {
@@ -26,9 +27,9 @@ const storeCategories: StoreCategory[] = [
     icon: "🔤",
     color: "#a98cff",
     products: [
-      { name: "한글 낱말 카드", description: "그림을 보며 낱말과 초성을 자연스럽게 익혀요.", icon: "💬", badge: "초성 퀴즈 연계", query: "초등 저학년 한글 낱말 카드" },
-      { name: "수학 연산 보드게임", description: "주사위와 카드로 덧셈·뺄셈을 재미있게 연습해요.", icon: "➕", badge: "과일 계산 연계", query: "초등 저학년 수학 연산 보드게임" },
-      { name: "칠교·도형 퍼즐", description: "여러 모양을 맞추며 공간 감각과 집중력을 길러요.", icon: "🔷", badge: "두뇌 추천", query: "어린이 칠교 도형 퍼즐 교구" },
+      { name: "초등 저학년 한글 낱말 카드", description: "그림을 보며 낱말과 초성을 자연스럽게 익혀요.", icon: "💬", badge: "초성 퀴즈 연계", query: "초등 저학년 한글 낱말 카드", affiliateUrl: "" },
+      { name: "수학 연산 보드게임", description: "주사위와 카드로 덧셈·뺄셈을 재미있게 연습해요.", icon: "➕", badge: "과일 계산 연계", query: "초등 저학년 수학 연산 보드게임", affiliateUrl: "" },
+      { name: "어린이 IQ 두뇌개발 교구", description: "여러 문제와 모양을 탐색하며 사고력과 집중력을 길러요.", icon: "🧠", badge: "두뇌 추천", query: "어린이 IQ 두뇌개발 교구", affiliateUrl: "" },
       { name: "미로·숨은그림 워크북", description: "짧게 몰입하며 관찰력과 문제 해결력을 키워요.", icon: "🔎", badge: "가볍게 한 권", query: "초등 저학년 미로 숨은그림찾기 책" },
     ],
   },
@@ -52,8 +53,8 @@ const storeCategories: StoreCategory[] = [
     icon: "🤖",
     color: "#64d8c0",
     products: [
-      { name: "입문용 코딩 로봇", description: "버튼과 블록 명령으로 로봇의 움직임을 설계해요.", icon: "🤖", badge: "로봇 만들기 연계", query: "초등 저학년 입문 코딩 로봇 장난감" },
-      { name: "자석 블록", description: "붙이고 세우며 입체 구조물과 나만의 로봇을 만들어요.", icon: "🧲", badge: "창의력 추천", query: "어린이 자석 블록 안전 인증" },
+      { name: "코딩 로봇 장난감", description: "버튼과 블록 명령으로 로봇의 움직임을 설계해요.", icon: "🤖", badge: "로봇 만들기 연계", query: "코딩 로봇 장난감", affiliateUrl: "" },
+      { name: "어린이 자석 블록", description: "붙이고 세우며 입체 구조물과 나만의 로봇을 만들어요.", icon: "🧲", badge: "창의력 추천", query: "어린이 자석 블록", affiliateUrl: "" },
       { name: "어린이 현미경", description: "잎과 실, 작은 물체를 확대해 관찰해요.", icon: "🔬", badge: "관찰 놀이", query: "초등학생 어린이 현미경 과학 교구" },
       { name: "전기회로 실험 키트", description: "전구와 스위치를 연결하며 전기의 흐름을 배워요.", icon: "💡", badge: "보호자와 함께", query: "초등 저학년 전기회로 실험 키트" },
     ],
@@ -65,7 +66,7 @@ const storeCategories: StoreCategory[] = [
     icon: "🎲",
     color: "#ffb85c",
     products: [
-      { name: "메모리 카드 게임", description: "같은 그림을 기억해 찾아내며 집중력을 길러요.", icon: "🃏", badge: "짝꿍 카드 연계", query: "어린이 메모리 카드 보드게임" },
+      { name: "어린이 메모리 카드 게임", description: "같은 그림을 기억해 찾아내며 집중력을 길러요.", icon: "🃏", badge: "짝꿍 카드 연계", query: "어린이 메모리 카드 게임", affiliateUrl: "" },
       { name: "낱말 설명 보드게임", description: "말하고 맞히며 어휘력과 표현력을 함께 키워요.", icon: "🗯️", badge: "말놀이 추천", query: "초등 저학년 낱말 어휘 보드게임" },
       { name: "어린이 전략 보드게임", description: "규칙을 익히고 차례를 기다리며 한 수 앞을 생각해요.", icon: "♟️", badge: "삼목 대결 연계", query: "초등 저학년 전략 보드게임 가족" },
       { name: "100피스 그림 퍼즐", description: "좋아하는 그림을 완성하며 성취감을 느껴요.", icon: "🧩", badge: "집중력 추천", query: "어린이 100피스 그림 퍼즐" },
@@ -145,8 +146,9 @@ export default function StorePage() {
       <aside className="store-notice" aria-label="구매 및 제휴 안내">
         <span aria-hidden="true">🛡️</span>
         <div>
-          <strong>보호자님께 안내드려요</strong>
-          <p>상품 버튼은 현재 쿠팡 검색 화면으로 연결되며 구매·결제·배송·환불은 쿠팡에서 진행됩니다. 지금은 제휴 링크 적용 전이라 별별 놀이터에 수수료가 발생하지 않습니다.</p>
+          <strong>쿠팡 파트너스 제휴 안내</strong>
+          <p className="affiliate-disclosure">이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+          <small>구매·결제·배송·환불은 쿠팡에서 진행되며 구매자에게 추가 비용은 발생하지 않습니다.</small>
         </div>
       </aside>
 
@@ -177,8 +179,14 @@ export default function StorePage() {
                     <span className="product-badge">{product.badge}</span>
                     <h3>{product.name}</h3>
                     <p>{product.description}</p>
-                    <a href={coupangSearchUrl(product.query)} target="_blank" rel="noopener noreferrer" aria-label={`${product.name} 쿠팡에서 검색하기, 새 창 열림`}>
-                      쿠팡에서 찾아보기 <span aria-hidden="true">↗</span>
+                    <a
+                      href={product.affiliateUrl ?? coupangSearchUrl(product.query)}
+                      target="_blank"
+                      rel={product.affiliateUrl ? "sponsored noopener noreferrer" : "noopener noreferrer"}
+                      aria-label={`${product.name} ${product.affiliateUrl ? "제휴 링크로" : "쿠팡에서"} 검색하기, 새 창 열림`}
+                    >
+                      <span>{product.affiliateUrl && <small className="affiliate-link-label">제휴</small>}쿠팡에서 찾아보기</span>
+                      <span aria-hidden="true">↗</span>
                     </a>
                   </div>
                 </article>
