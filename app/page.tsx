@@ -39,12 +39,15 @@ type ScoreRecord = {
 type CompleteProps = {
   onComplete: (score?: number) => void;
   difficulty: Difficulty;
+  stage: number;
 };
 
+const TOTAL_STAGES = 30;
+
 const games: Game[] = [
-  { id: 1, title: "끝말잇기", description: "마지막 글자로 새 단어를 이어 봐!", icon: "🍎", category: "말놀이", color: "#ff91b8", tag: "인기" },
+  { id: 1, title: "끝말잇기", description: "별토끼 컴퓨터와 낱말 대결!", icon: "🍎", category: "말놀이", color: "#ff91b8", tag: "인기" },
   { id: 2, title: "초성 퀴즈", description: "꼬불꼬불 초성을 보고 정답 찾기", icon: "🔤", category: "말놀이", color: "#a98cff" },
-  { id: 3, title: "스무고개", description: "동물을 떠올리고 질문에 대답해 줘", icon: "🐰", category: "두뇌", color: "#6dcff6" },
+  { id: 3, title: "스무고개", description: "컴퓨터가 숨긴 동물을 질문으로 맞혀 봐", icon: "🐰", category: "두뇌", color: "#6dcff6" },
   { id: 4, title: "로봇 만들기", description: "모양과 색, 옷을 끌어다 꾸며 봐", icon: "🤖", category: "만들기", color: "#64d8c0", tag: "추천" },
   { id: 5, title: "짝꿍 카드", description: "뒤집힌 카드 속 같은 친구 찾기", icon: "🃏", category: "두뇌", color: "#ffb85c" },
   { id: 6, title: "풍선 팡팡", description: "통통 튀는 풍선을 빠르게 터뜨려!", icon: "🎈", category: "빠른게임", color: "#ff7f8e" },
@@ -57,11 +60,14 @@ const games: Game[] = [
   { id: 13, title: "다른 친구 찾기", description: "딱 하나 다른 그림을 콕!", icon: "🔎", category: "빠른게임", color: "#f38fc8" },
   { id: 14, title: "이모지 수수께끼", description: "그림 두 개가 말하는 낱말은?", icon: "🧩", category: "말놀이", color: "#9b9cf2" },
   { id: 15, title: "과일 계산", description: "달콤한 과일로 더하기와 빼기", icon: "🍓", category: "두뇌", color: "#ff778d" },
-  { id: 16, title: "삼목 대결", description: "가로세로대각선, 먼저 세 칸 잇기", icon: "⭕", category: "두뇌", color: "#65c6d4" },
+  { id: 16, title: "오목 대결", description: "15×15 바둑판에서 컴퓨터보다 먼저 다섯 알!", icon: "⚫", category: "두뇌", color: "#65c6d4" },
   { id: 17, title: "반짝 그림판", description: "알록달록 자유롭게 그림을 그려 봐", icon: "🖍️", category: "만들기", color: "#f5a6d2" },
   { id: 18, title: "별빛 퍼즐", description: "조각을 움직여 숫자를 가지런히!", icon: "⭐", category: "두뇌", color: "#efbf47" },
   { id: 19, title: "멜로디 기억", description: "반짝인 색깔 순서를 기억해 눌러 봐", icon: "🎵", category: "두뇌", color: "#8f83ec" },
   { id: 20, title: "요정 코디", description: "머리와 옷, 장식을 골라 꾸며 줘", icon: "🧚", category: "만들기", color: "#ff86b8", tag: "NEW" },
+  { id: 21, title: "영어 스펠링", description: "그림을 보고 컴퓨터보다 먼저 영어 쓰기", icon: "🔠", category: "말놀이", color: "#7a9df5", tag: "NEW" },
+  { id: 22, title: "숲속 미로 경주", description: "별토끼 컴퓨터보다 먼저 출구 찾기", icon: "🧭", category: "두뇌", color: "#58c994", tag: "NEW" },
+  { id: 23, title: "틀린 그림 찾기", description: "비슷한 두 화면의 다른 곳을 찾아 대결!", icon: "🖼️", category: "두뇌", color: "#ef8aa9", tag: "NEW" },
 ];
 
 const categories: Array<"전체" | Category> = ["전체", "말놀이", "두뇌", "만들기", "빠른게임"];
@@ -73,6 +79,12 @@ function shuffle<T>(items: T[]) {
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
+}
+
+function rotate<T>(items: T[], offset: number) {
+  if (!items.length) return items;
+  const normalized = ((offset % items.length) + items.length) % items.length;
+  return [...items.slice(normalized), ...items.slice(0, normalized)];
 }
 
 export default function Home() {
@@ -233,7 +245,7 @@ export default function Home() {
       <section className="game-library" aria-labelledby="game-library-title">
         <div className="section-heading">
           <div>
-            <span className="section-kicker">20가지 재미</span>
+            <span className="section-kicker">23가지 재미 · 게임마다 30단계</span>
             <h2 id="game-library-title">게임 골라보기</h2>
           </div>
           <label className="search-box">
@@ -294,7 +306,7 @@ export default function Home() {
         <div className="progress-copy">
           <span>나의 반짝 기록</span>
           <h2>{completed.length === 0 ? "첫 게임을 시작해 볼까?" : `${completed.length}개의 게임을 해냈어!`}</h2>
-          <div className="progress-track" aria-label={`20개 중 ${completed.length}개 완료`}>
+          <div className="progress-track" aria-label={`${games.length}개 중 ${completed.length}개 완료`}>
             <i style={{ width: `${(completed.length / games.length) * 100}%` }} />
           </div>
         </div>
@@ -340,12 +352,39 @@ export default function Home() {
 function GameModal({ game, completed, score, scoreStatus, onClose, onComplete }: { game: Game; completed: boolean; score?: ScoreRecord; scoreStatus: "loading" | "saved" | "saving" | "offline"; onClose: () => void; onComplete: (score?: number) => void }) {
   const [difficulty, setDifficulty] = useState<Difficulty>(2);
   const [lastAward, setLastAward] = useState<number | null>(null);
+  const [stage, setStage] = useState(1);
+  const [unlockedStage, setUnlockedStage] = useState(1);
+  const [stageCleared, setStageCleared] = useState(false);
+  const stageBand = Math.min(3, Math.ceil(stage / 10)) as Difficulty;
+  const effectiveDifficulty = Math.max(difficulty, stageBand) as Difficulty;
+
+  useEffect(() => {
+    const saved = Number(window.localStorage.getItem(`star-playground-unlocked-${game.id}`) ?? "1");
+    const safeStage = Math.max(1, Math.min(TOTAL_STAGES, Number.isFinite(saved) ? saved : 1));
+    setUnlockedStage(safeStage);
+    setStage(safeStage);
+    setStageCleared(false);
+    setLastAward(null);
+  }, [game.id]);
+
   const finishGame = useCallback((baseScore = 100) => {
+    if (stageCleared) return;
     const multiplier = difficulty === 1 ? 1 : difficulty === 2 ? 1.5 : 2;
-    const finalScore = Math.round(baseScore * multiplier);
+    const finalScore = Math.round(baseScore * multiplier + stage * 20);
+    const nextUnlocked = Math.min(TOTAL_STAGES, Math.max(unlockedStage, stage + 1));
+    setUnlockedStage(nextUnlocked);
+    window.localStorage.setItem(`star-playground-unlocked-${game.id}`, String(nextUnlocked));
+    setStageCleared(true);
     setLastAward(finalScore);
     onComplete(finalScore);
-  }, [difficulty, onComplete]);
+  }, [difficulty, game.id, onComplete, stage, stageCleared, unlockedStage]);
+
+  const moveStage = (nextStage: number) => {
+    if (nextStage < 1 || nextStage > unlockedStage || nextStage > TOTAL_STAGES) return;
+    setStage(nextStage);
+    setStageCleared(false);
+    setLastAward(null);
+  };
 
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
@@ -364,10 +403,15 @@ function GameModal({ game, completed, score, scoreStatus, onClose, onComplete }:
           <div className="difficulty-picker" aria-label="난이도 선택">
             <span>난이도</span>
             {([1, 2, 3] as Difficulty[]).map((level) => (
-              <button type="button" key={level} className={difficulty === level ? "active" : ""} onClick={() => { setDifficulty(level); setLastAward(null); }}>
+              <button type="button" key={level} className={difficulty === level ? "active" : ""} onClick={() => { setDifficulty(level); setLastAward(null); setStageCleared(false); }}>
                 {level === 1 ? "🌱 쉬움" : level === 2 ? "🌟 보통" : "🔥 도전"}
               </button>
             ))}
+          </div>
+          <div className="stage-picker" aria-label={`현재 ${stage}단계, 총 ${TOTAL_STAGES}단계`}>
+            <button type="button" onClick={() => moveStage(stage - 1)} disabled={stage <= 1} aria-label="이전 단계">‹</button>
+            <span><small>STAGE</small><strong>{stage} / {TOTAL_STAGES}</strong></span>
+            <button type="button" onClick={() => moveStage(stage + 1)} disabled={stage >= unlockedStage || stage >= TOTAL_STAGES} aria-label="다음 단계">›</button>
           </div>
           <div className="score-summary">
             <span><small>최고 기록</small><strong>{(score?.bestScore ?? 0).toLocaleString()}점</strong></span>
@@ -375,37 +419,51 @@ function GameModal({ game, completed, score, scoreStatus, onClose, onComplete }:
             <i className={`save-state ${scoreStatus}`}>{scoreStatus === "saving" ? "저장 중…" : scoreStatus === "offline" ? "다시 저장 예정" : "기록 저장됨"}</i>
           </div>
         </div>
+        <div className="stage-progress" aria-label={`${TOTAL_STAGES}단계 중 ${stage}단계`}>
+          <span>🌱 1</span><div><i style={{ width: `${(stage / TOTAL_STAGES) * 100}%` }} /></div><span>30 🏆</span>
+        </div>
         <div className="game-stage">
           {lastAward !== null && <div className="score-pop" role="status">+{lastAward.toLocaleString()}점! 🏆</div>}
-          <GameContent key={`${game.id}-${difficulty}`} id={game.id} difficulty={difficulty} onComplete={finishGame} />
+          <div className="stage-brief"><span>🤖 컴퓨터 대결</span><strong>{stage}단계</strong><i>{stage <= 10 ? "기초 탐험" : stage <= 20 ? "실력 성장" : "챔피언 도전"}</i></div>
+          {stageCleared && (
+            <div className="stage-clear-banner" role="status">
+              <span aria-hidden="true">🎉</span><strong>{stage}단계 성공!</strong>
+              {stage < TOTAL_STAGES ? <button type="button" onClick={() => moveStage(stage + 1)}>다음 단계 {stage + 1} →</button> : <em>30단계를 모두 완주했어! 🏆</em>}
+            </div>
+          )}
+          <GameContent key={`${game.id}-${difficulty}-${stage}`} id={game.id} difficulty={effectiveDifficulty} stage={stage} onComplete={finishGame} />
         </div>
       </section>
     </div>
   );
 }
 
-function GameContent({ id, onComplete, difficulty }: { id: number; onComplete: (score?: number) => void; difficulty: Difficulty }) {
+function GameContent({ id, onComplete, difficulty, stage }: { id: number; onComplete: (score?: number) => void; difficulty: Difficulty; stage: number }) {
+  const props = { onComplete, difficulty, stage };
   switch (id) {
-    case 1: return <WordChain onComplete={onComplete} difficulty={difficulty} />;
-    case 2: return <InitialQuiz onComplete={onComplete} difficulty={difficulty} />;
-    case 3: return <TwentyQuestions onComplete={onComplete} difficulty={difficulty} />;
-    case 4: return <RobotMaker onComplete={onComplete} difficulty={difficulty} />;
-    case 5: return <MemoryMatch onComplete={onComplete} difficulty={difficulty} />;
-    case 6: return <BalloonPop onComplete={onComplete} difficulty={difficulty} />;
-    case 7: return <ColorLab onComplete={onComplete} difficulty={difficulty} />;
-    case 8: return <NumberTap onComplete={onComplete} difficulty={difficulty} />;
-    case 9: return <CloudMaze onComplete={onComplete} difficulty={difficulty} />;
-    case 10: return <WordTyping onComplete={onComplete} difficulty={difficulty} />;
-    case 11: return <RockPaperScissors onComplete={onComplete} difficulty={difficulty} />;
-    case 12: return <PatternGame onComplete={onComplete} difficulty={difficulty} />;
-    case 13: return <OddOneOut onComplete={onComplete} difficulty={difficulty} />;
-    case 14: return <EmojiRiddle onComplete={onComplete} difficulty={difficulty} />;
-    case 15: return <FruitMath onComplete={onComplete} difficulty={difficulty} />;
-    case 16: return <TicTacToe onComplete={onComplete} difficulty={difficulty} />;
-    case 17: return <SparkleCanvas onComplete={onComplete} difficulty={difficulty} />;
-    case 18: return <StarPuzzle onComplete={onComplete} difficulty={difficulty} />;
-    case 19: return <MelodyMemory onComplete={onComplete} difficulty={difficulty} />;
-    case 20: return <FairyDressUp onComplete={onComplete} difficulty={difficulty} />;
+    case 1: return <WordChain {...props} />;
+    case 2: return <InitialQuiz {...props} />;
+    case 3: return <TwentyQuestions {...props} />;
+    case 4: return <RobotMaker {...props} />;
+    case 5: return <MemoryMatch {...props} />;
+    case 6: return <BalloonPop {...props} />;
+    case 7: return <ColorLab {...props} />;
+    case 8: return <NumberTap {...props} />;
+    case 9: return <CloudMaze {...props} />;
+    case 10: return <WordTyping {...props} />;
+    case 11: return <RockPaperScissors {...props} />;
+    case 12: return <PatternGame {...props} />;
+    case 13: return <OddOneOut {...props} />;
+    case 14: return <EmojiRiddle {...props} />;
+    case 15: return <FruitMath {...props} />;
+    case 16: return <Gomoku {...props} />;
+    case 17: return <SparkleCanvas {...props} />;
+    case 18: return <StarPuzzle {...props} />;
+    case 19: return <MelodyMemory {...props} />;
+    case 20: return <FairyDressUp {...props} />;
+    case 21: return <EnglishSpelling {...props} />;
+    case 22: return <MazeRace {...props} />;
+    case 23: return <SpotTheDifference {...props} />;
     default: return null;
   }
 }
@@ -418,47 +476,88 @@ function Celebration({ children = "참 잘했어! 반짝 별을 받았어!" }: {
   return <div className="celebration"><span aria-hidden="true">🎉</span><strong>{children}</strong><span aria-hidden="true">⭐</span></div>;
 }
 
-function WordChain({ onComplete, difficulty }: CompleteProps) {
-  const [words, setWords] = useState(["사과"]);
+type ChainTurn = { word: string; speaker: "computer" | "player" };
+const chainStarts = ["사과", "기차", "토끼", "학교", "바다", "모자", "수박", "가방", "나비", "오리"];
+const computerWordBank = [
+  "과자", "과일", "자동차", "자전거", "자두", "차표", "차례", "표범", "범고래", "고래", "거북이", "이불", "이야기", "불꽃", "꽃밭", "밭일", "일기", "기린", "리본", "본드", "드레스", "스키", "기차", "토마토", "토끼", "끼니", "나비", "비누", "비행기", "누나", "나무", "무지개", "개나리", "리듬", "음악", "악기", "가방", "방울", "울타리", "리모컨", "컨테이너", "너구리", "구름", "새우", "우산", "산토끼", "학교", "교실", "실내화", "화분", "분수", "수박", "박수", "수영", "영양", "양말", "말미잘", "바다", "다람쥐", "쥐포", "포도", "도서관", "관찰", "찰흙", "흙길", "길거리", "거리", "오리", "리본", "모자", "자전거",
+];
+
+function WordChain({ onComplete, difficulty, stage }: CompleteProps) {
+  const startWord = chainStarts[(stage - 1) % chainStarts.length];
+  const [turns, setTurns] = useState<ChainTurn[]>([{ word: startWord, speaker: "computer" }]);
   const [input, setInput] = useState("");
-  const [message, setMessage] = useState("‘과’로 시작하는 낱말을 적어 봐!");
+  const [message, setMessage] = useState("별토끼가 먼저 냈어. 이어지는 낱말을 적어 봐!");
   const [done, setDone] = useState(false);
-  const needed = Array.from(words[words.length - 1]).at(-1) ?? "";
-  const target = difficulty === 1 ? 5 : difficulty === 2 ? 7 : 10;
+  const [thinking, setThinking] = useState(false);
+  const timerRef = useRef<number | null>(null);
+  const needed = Array.from(turns[turns.length - 1].word).at(-1) ?? "";
+  const target = difficulty === 1 ? 3 : difficulty === 2 ? 5 : 7;
+  const playerTurns = turns.filter((turn) => turn.speaker === "player").length;
+  useEffect(() => () => { if (timerRef.current) window.clearTimeout(timerRef.current); }, []);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const word = input.trim().replace(/\s/g, "");
-    if (word.length < (difficulty === 3 ? 3 : 2)) return setMessage(difficulty === 3 ? "도전 단계에서는 세 글자 이상 낱말을 적어 줘." : "두 글자보다 긴 낱말을 적어 줘.");
+    if (thinking || done) return;
+    if (!/^[가-힣]+$/.test(word)) return setMessage("한글 낱말만 또박또박 적어 줘.");
+    if (word.length < (difficulty === 3 ? 3 : 2)) return setMessage(difficulty === 3 ? "도전 단계에서는 세 글자 이상 낱말을 적어 줘." : "두 글자 이상 낱말을 적어 줘.");
     if (!word.startsWith(needed)) return setMessage(`앗! ‘${needed}’로 시작해야 해.`);
-    if (words.includes(word)) return setMessage("이미 나온 낱말이야. 다른 낱말은 없을까?");
-    const next = [...words, word];
-    setWords(next);
+    if (turns.some((turn) => turn.word === word)) return setMessage("이미 나온 낱말이야. 다른 낱말은 없을까?");
+    const playerTurn: ChainTurn = { word, speaker: "player" };
+    const afterPlayer = [...turns, playerTurn];
+    setTurns(afterPlayer);
     setInput("");
-    const last = Array.from(word).at(-1);
-    setMessage(`좋아! 이제 ‘${last}’로 시작하는 낱말 차례야.`);
-    if (next.length >= target) {
+    const nextPlayerTurns = playerTurns + 1;
+    if (nextPlayerTurns >= target) {
       setDone(true);
-      onComplete(target * 110 + next.join("").length * 12);
+      setMessage("컴퓨터와의 끝말잇기에서 이겼어!");
+      onComplete(target * 190 + afterPlayer.map((turn) => turn.word).join("").length * 10);
+      return;
     }
+    setThinking(true);
+    setMessage("별토끼 컴퓨터가 낱말을 생각 중이야…");
+    const last = Array.from(word).at(-1) ?? "";
+    timerRef.current = window.setTimeout(() => {
+      const candidates = computerWordBank.filter((candidate) => candidate.startsWith(last) && !afterPlayer.some((turn) => turn.word === candidate));
+      if (!candidates.length) {
+        setDone(true);
+        setThinking(false);
+        setMessage(`별토끼가 ‘${last}’ 낱말을 못 찾았어. 네가 이겼어!`);
+        onComplete(target * 210 + afterPlayer.length * 45);
+        return;
+      }
+      const computerWord = candidates[(stage + nextPlayerTurns) % candidates.length];
+      setTurns([...afterPlayer, { word: computerWord, speaker: "computer" }]);
+      setThinking(false);
+      setMessage(`별토끼는 ‘${computerWord}’! 이제 네 차례야.`);
+    }, 650);
+  };
+
+  const reset = () => {
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    setTurns([{ word: startWord, speaker: "computer" }]);
+    setInput("");
+    setDone(false);
+    setThinking(false);
+    setMessage("별토끼가 먼저 냈어. 이어지는 낱말을 적어 봐!");
   };
 
   return (
     <div className="simple-game word-chain">
-      <GameIntro>앞 낱말의 마지막 글자로 새 낱말을 이어 보자. {target}개를 이으면 성공!</GameIntro>
-      <div className="mini-hud"><span>낱말 기차</span><strong>{words.length} / {target}</strong><i>{difficulty === 3 ? "세 글자 이상만!" : "중복 낱말은 안 돼!"}</i></div>
-      <div className="word-bubbles">{words.map((word, index) => <span key={`${word}-${index}`}>{word}</span>)}</div>
+      <GameIntro>별토끼 컴퓨터와 한 번씩 번갈아 낱말을 이어 봐. 내가 {target}번 성공하면 승리!</GameIntro>
+      <div className="mini-hud"><span>나 VS 별토끼 AI</span><strong>{playerTurns} / {target}</strong><i>{difficulty === 3 ? "세 글자 이상만!" : "중복 낱말은 안 돼!"}</i></div>
+      <div className="word-bubbles">{turns.map((turn, index) => <span className={turn.speaker} key={`${turn.word}-${index}`}><small>{turn.speaker === "computer" ? "🐰 AI" : "🙋 나"}</small>{turn.word}</span>)}</div>
       {done ? <Celebration>낱말 기차 완성! 정말 멋져!</Celebration> : (
         <>
           <div className="prompt-card"><b>{needed}</b><span>{message}</span></div>
           <form className="answer-row" onSubmit={submit}>
             <label className="sr-only" htmlFor="word-chain-input">새 낱말</label>
             <input id="word-chain-input" autoFocus value={input} onChange={(event) => setInput(event.target.value)} placeholder={`${needed}로 시작하는 낱말`} />
-            <button type="submit">이어 붙이기</button>
+            <button type="submit" disabled={thinking}>{thinking ? "AI 생각 중…" : "이어 붙이기"}</button>
           </form>
         </>
       )}
-      <button className="text-button" type="button" onClick={() => { setWords(["사과"]); setDone(false); setMessage("‘과’로 시작하는 낱말을 적어 봐!"); }}>처음부터 다시</button>
+      <button className="text-button" type="button" onClick={reset}>컴퓨터와 다시 대결</button>
     </div>
   );
 }
@@ -478,13 +577,13 @@ const initialQuestions = [
   { initial: "ㅊㅋㅇㅇ", answer: "초코우유", hint: "갈색의 달콤한 우유" },
 ];
 
-function InitialQuiz({ onComplete, difficulty }: CompleteProps) {
+function InitialQuiz({ onComplete, difficulty, stage }: CompleteProps) {
   const [index, setIndex] = useState(0);
   const [input, setInput] = useState("");
   const [result, setResult] = useState<"" | "right" | "wrong">("");
   const [mistakes, setMistakes] = useState(0);
   const questionCount = difficulty === 1 ? 5 : difficulty === 2 ? 8 : 12;
-  const questions = initialQuestions.slice(0, questionCount);
+  const questions = rotate(initialQuestions, stage - 1).slice(0, questionCount);
   const question = questions[index];
 
   const check = (event: FormEvent) => {
@@ -542,53 +641,54 @@ const animalQuestions: Array<{ key: keyof Omit<Animal, "name" | "emoji">; text: 
   { key: "longEars", text: "귀가 아주 길거나 큰 편이니?" },
 ];
 
-function TwentyQuestions({ onComplete, difficulty }: CompleteProps) {
-  const animalPool = animals.slice(0, difficulty === 1 ? 6 : difficulty === 2 ? 9 : 12);
-  const [secret, setSecret] = useState<Animal | null>(null);
-  const [step, setStep] = useState(0);
-  const [candidates, setCandidates] = useState(animalPool);
-  const [guess, setGuess] = useState<Animal | null>(null);
-  const [missed, setMissed] = useState(false);
+function TwentyQuestions({ onComplete, difficulty, stage }: CompleteProps) {
+  const animalPool = rotate(animals, stage * 2).slice(0, difficulty === 1 ? 6 : difficulty === 2 ? 9 : 12);
+  const secret = animalPool[(stage * 7 + difficulty) % animalPool.length];
+  const questionLimit = difficulty === 1 ? 5 : difficulty === 2 ? 4 : 3;
+  const [asked, setAsked] = useState<Array<keyof Omit<Animal, "name" | "emoji">>>([]);
+  const [history, setHistory] = useState<Array<{ text: string; yes: boolean }>>([]);
+  const [mistakes, setMistakes] = useState(0);
+  const [solved, setSolved] = useState(false);
+  const [message, setMessage] = useState("질문을 골라 컴퓨터의 비밀 동물을 알아내자!");
 
-  const answer = (yes: boolean) => {
-    const question = animalQuestions[step];
-    const nextCandidates = candidates.filter((animal) => animal[question.key] === yes);
-    const nextStep = step + 1;
-    if (nextCandidates.length <= 1 || nextStep >= animalQuestions.length) {
-      if (nextCandidates[0]) setGuess(nextCandidates[0]);
-      else setMissed(true);
+  const ask = (question: (typeof animalQuestions)[number]) => {
+    if (asked.includes(question.key) || asked.length >= questionLimit || solved) return;
+    const yes = Boolean(secret[question.key]);
+    setAsked((previous) => [...previous, question.key]);
+    setHistory((previous) => [...previous, { text: question.text, yes }]);
+    setMessage(yes ? "별토끼 AI: 응, 맞아! ⭕" : "별토끼 AI: 아니야! ❌");
+  };
+
+  const guessAnimal = (animal: Animal) => {
+    if (solved) return;
+    if (animal.name === secret.name) {
+      setSolved(true);
+      setMessage(`정답! 컴퓨터가 숨긴 동물은 ${secret.name}였어.`);
+      onComplete(900 + animalPool.length * 45 - asked.length * 35 - mistakes * 60);
     } else {
-      setCandidates(nextCandidates);
-      setStep(nextStep);
+      setMistakes((value) => value + 1);
+      setMessage(`${animal.name}은 아니야. 질문 답을 다시 살펴봐!`);
     }
   };
 
-  const reset = () => { setSecret(null); setStep(0); setCandidates(animalPool); setGuess(null); setMissed(false); };
-
-  if (!secret) return (
-    <div className="simple-game twenty-game">
-      <GameIntro>아래 동물 중 하나를 골라 마음속에 꼭 숨겨 줘. 내가 질문으로 맞혀 볼게!</GameIntro>
-      <div className="mini-hud"><span>후보 동물</span><strong>{animalPool.length}마리</strong><i>질문은 최대 5개</i></div>
-      <div className="animal-picker">{animalPool.map((animal) => <button type="button" key={animal.name} onClick={() => setSecret(animal)}><span>{animal.emoji}</span>{animal.name}</button>)}</div>
-    </div>
-  );
+  const reset = () => { setAsked([]); setHistory([]); setMistakes(0); setSolved(false); setMessage("질문을 골라 컴퓨터의 비밀 동물을 알아내자!"); };
 
   return (
     <div className="simple-game twenty-game">
-      <div className="secret-note">선택한 동물은 비밀! 🤫 <button type="button" onClick={reset}>다시 고르기</button></div>
-      {!guess && !missed && (
-        <div className="big-question">
-          <span>질문 {step + 1}</span>
-          <h3>{animalQuestions[step].text}</h3>
-          <div><button type="button" className="yes-button" onClick={() => answer(true)}>⭕ 응, 맞아</button><button type="button" className="no-button" onClick={() => answer(false)}>❌ 아니야</button></div>
-        </div>
-      )}
-      {(guess || missed) && (
-        <div className="guess-card">
-          {guess ? <><span>{guess.emoji}</span><p>혹시… <strong>{guess.name}</strong> 맞지?</p></> : <><span>🤔</span><p>음, 이번에는 못 찾았어!</p></>}
-          <div><button type="button" onClick={() => { if (guess?.name === secret.name) onComplete(700 - step * 60 + animalPool.length * 25); else setMissed(true); }}>{guess ? "맞았어!" : "다시 할래"}</button><button type="button" className="soft-button" onClick={reset}>{guess ? "아니야" : "동물 고르기"}</button></div>
-        </div>
-      )}
+      <GameIntro>별토끼 컴퓨터가 동물 한 마리를 숨겼어. 질문하고 추리해서 정답을 맞혀 봐!</GameIntro>
+      <div className="mini-hud"><span>나 VS 별토끼 AI</span><strong>질문 {asked.length} / {questionLimit}</strong><i>틀린 추리 {mistakes}</i></div>
+      <div className="computer-secret"><span aria-hidden="true">🤖</span><div><small>컴퓨터의 비밀 동물</small><strong>{solved ? `${secret.emoji} ${secret.name}` : "? ? ?"}</strong></div></div>
+      <p className={`computer-answer ${solved ? "solved" : ""}`}>{message}</p>
+      <div className="question-buttons" aria-label="컴퓨터에게 할 질문">
+        {animalQuestions.map((question) => (
+          <button type="button" key={question.key} disabled={asked.includes(question.key) || asked.length >= questionLimit || solved} onClick={() => ask(question)}>{question.text}</button>
+        ))}
+      </div>
+      {history.length > 0 && <div className="question-history">{history.map((item, index) => <span key={`${item.text}-${index}`}>{index + 1}. {item.yes ? "⭕ 예" : "❌ 아니요"}</span>)}</div>}
+      <strong className="guess-title">정답이라고 생각하는 동물을 골라 봐!</strong>
+      <div className="animal-picker">{animalPool.map((animal) => <button type="button" key={animal.name} disabled={solved} onClick={() => guessAnimal(animal)}><span>{animal.emoji}</span>{animal.name}</button>)}</div>
+      {(solved || mistakes >= 3) && <button className="text-button" type="button" onClick={reset}>컴퓨터와 다시 대결</button>}
+      {solved && <Celebration>컴퓨터의 비밀 동물을 맞혔어!</Celebration>}
     </div>
   );
 }
@@ -711,12 +811,12 @@ function RobotPaletteButton({ item, selected, onSelect }: { item: RobotItem; sel
   >{item.preview}</button>;
 }
 
-const memorySymbols = ["🦄", "🍓", "🌈", "🐰", "🌼", "🧁", "🦋", "🍒"];
+const memorySymbols = ["🦄", "🍓", "🌈", "🐰", "🌼", "🧁", "🦋", "🍒", "🐻", "🍋", "🎀", "🌙", "🐳", "🍉", "🎵", "🚀", "🐱", "🍀", "🧸", "🎨"];
 
 function MemoryMatch({ onComplete, difficulty }: CompleteProps) {
-  const pairCount = difficulty === 1 ? 4 : difficulty === 2 ? 6 : 8;
+  const pairCount = difficulty === 1 ? 4 : difficulty === 2 ? 8 : 20;
   const makeDeck = () => memorySymbols.slice(0, pairCount).flatMap((symbol, index) => [{ id: index * 2, symbol }, { id: index * 2 + 1, symbol }]);
-  const [cards, setCards] = useState(makeDeck);
+  const [cards, setCards] = useState(() => shuffle(makeDeck()));
   const [flipped, setFlipped] = useState<number[]>([]);
   const [matched, setMatched] = useState<number[]>([]);
   const [moves, setMoves] = useState(0);
@@ -741,9 +841,9 @@ function MemoryMatch({ onComplete, difficulty }: CompleteProps) {
 
   return (
     <div className="simple-game memory-game">
-      <GameIntro>카드를 두 장씩 뒤집어 같은 그림을 모두 찾아 보자!</GameIntro>
+      <GameIntro>카드를 두 장씩 뒤집어 같은 그림을 모두 찾아 보자! 보통은 쉬움의 2배, 도전은 5배 크기야.</GameIntro>
       <div className="mini-hud"><span>찾은 짝꿍</span><strong>{matched.length / 2} / {pairCount}</strong><i>{moves}번 뒤집기</i></div>
-      <div className="memory-grid">
+      <div className={`memory-grid pairs-${pairCount}`}>
         {cards.map((card, index) => {
           const visible = flipped.includes(index) || matched.includes(card.id);
           return <button type="button" key={card.id} className={visible ? "flipped" : ""} disabled={visible || flipped.length >= 2} onClick={() => { setMoves((value) => value + 1); setFlipped((previous) => [...previous, index]); }} aria-label={visible ? card.symbol : "뒤집힌 카드"}><span>{visible ? card.symbol : "?"}</span></button>;
@@ -925,9 +1025,9 @@ function CloudMaze({ onComplete, difficulty }: CompleteProps) {
 }
 
 const typingWords = ["무지개", "딸기우유", "반짝반짝", "아기토끼", "마법학교", "구름사탕", "알록달록", "해바라기", "두근두근", "초콜릿케이크", "꼬마우주비행사", "신나는보물찾기"];
-function WordTyping({ onComplete, difficulty }: CompleteProps) {
+function WordTyping({ onComplete, difficulty, stage }: CompleteProps) {
   const target = difficulty === 1 ? 6 : difficulty === 2 ? 9 : 12;
-  const wordPool = typingWords.slice(0, target);
+  const wordPool = rotate(typingWords, stage - 1).slice(0, target);
   const [index, setIndex] = useState(0);
   const [input, setInput] = useState("");
   const [score, setScore] = useState(0);
@@ -1003,12 +1103,12 @@ const patternQuestions = [
   { sequence: ["🌙", "⭐", "⭐", "🌙", "⭐"], answer: "⭐", choices: ["☀️", "🌙", "⭐"] },
   { sequence: ["🦋", "🌼", "🦋", "🌼", "🦋"], answer: "🌼", choices: ["🌼", "🦋", "🌷"] },
 ];
-function PatternGame({ onComplete, difficulty }: CompleteProps) {
+function PatternGame({ onComplete, difficulty, stage }: CompleteProps) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [mistakes, setMistakes] = useState(0);
   const questionCount = difficulty === 1 ? 4 : difficulty === 2 ? 6 : 8;
-  const questions = patternQuestions.slice(0, questionCount);
+  const questions = rotate(patternQuestions, stage - 1).slice(0, questionCount);
   const question = questions[index];
   const correct = picked === question.answer;
   const pick = (choice: string) => { setPicked(choice); if (choice !== question.answer) setMistakes((value) => value + 1); };
@@ -1029,14 +1129,14 @@ const oddRounds = [
   { normal: "🌸", odd: "🌼", oddIndex: 7 }, { normal: "🐰", odd: "🐱", oddIndex: 2 }, { normal: "🍓", odd: "🍒", oddIndex: 10 }, { normal: "⭐", odd: "🌟", oddIndex: 5 }, { normal: "🎀", odd: "🦋", oddIndex: 8 },
   { normal: "🍎", odd: "🍅", oddIndex: 13 }, { normal: "🐶", odd: "🐻", oddIndex: 15 }, { normal: "🌙", odd: "🌛", oddIndex: 11 }, { normal: "🧁", odd: "🍰", oddIndex: 18 }, { normal: "💜", odd: "💙", oddIndex: 16 },
 ];
-function OddOneOut({ onComplete, difficulty }: CompleteProps) {
+function OddOneOut({ onComplete, difficulty, stage }: CompleteProps) {
   const [round, setRound] = useState(0);
   const [wrong, setWrong] = useState<number | null>(null);
   const [done, setDone] = useState(false);
   const [mistakes, setMistakes] = useState(0);
   const roundCount = difficulty === 1 ? 5 : difficulty === 2 ? 7 : 10;
   const gridCount = difficulty === 1 ? 12 : difficulty === 2 ? 16 : 20;
-  const question = oddRounds[round];
+  const question = oddRounds[(round + stage - 1) % oddRounds.length];
   const tap = (index: number) => {
     if (index !== question.oddIndex) { setMistakes((value) => value + 1); setWrong(index); window.setTimeout(() => setWrong(null), 300); return; }
     if (round === roundCount - 1) { setDone(true); onComplete(Math.max(100, roundCount * 150 - mistakes * 22)); }
@@ -1064,12 +1164,12 @@ const emojiRiddles = [
   { emoji: "🐝🍯", spaced: "🐝 + 🍯", answer: "꿀벌", choices: ["나비", "꿀벌", "무당벌레"] },
   { emoji: "☁️🍬", spaced: "☁️ + 🍬", answer: "구름사탕", choices: ["솜사탕", "구름사탕", "눈송이"] },
 ];
-function EmojiRiddle({ onComplete, difficulty }: CompleteProps) {
+function EmojiRiddle({ onComplete, difficulty, stage }: CompleteProps) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [mistakes, setMistakes] = useState(0);
   const questionCount = difficulty === 1 ? 4 : difficulty === 2 ? 7 : 10;
-  const riddles = emojiRiddles.slice(0, questionCount);
+  const riddles = rotate(emojiRiddles, stage - 1).slice(0, questionCount);
   const q = riddles[index];
   const correct = picked === q.answer;
   const pick = (choice: string) => { setPicked(choice); if (choice !== q.answer) setMistakes((value) => value + 1); };
@@ -1120,68 +1220,126 @@ function FruitMath({ onComplete, difficulty }: CompleteProps) {
   );
 }
 
-function winnerOf(board: string[]) {
-  const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-  for (const [a,b,c] of lines) if (board[a] && board[a] === board[b] && board[a] === board[c]) return board[a];
-  return board.every(Boolean) ? "draw" : "";
-}
-function tacticalMove(board: string[], mark: "X" | "O") {
-  for (let index = 0; index < board.length; index += 1) {
-    if (board[index]) continue;
-    const test = [...board];
-    test[index] = mark;
-    if (winnerOf(test) === mark) return index;
+const GOMOKU_SIZE = 15;
+type Stone = "" | "black" | "white";
+
+function gomokuLineLength(board: Stone[], index: number, stone: Stone, dr: number, dc: number) {
+  const row = Math.floor(index / GOMOKU_SIZE);
+  const column = index % GOMOKU_SIZE;
+  let count = 1;
+  for (const direction of [-1, 1]) {
+    let nextRow = row + dr * direction;
+    let nextColumn = column + dc * direction;
+    while (nextRow >= 0 && nextRow < GOMOKU_SIZE && nextColumn >= 0 && nextColumn < GOMOKU_SIZE && board[nextRow * GOMOKU_SIZE + nextColumn] === stone) {
+      count += 1;
+      nextRow += dr * direction;
+      nextColumn += dc * direction;
+    }
   }
-  return -1;
+  return count;
 }
-function TicTacToe({ onComplete, difficulty }: CompleteProps) {
-  const targetWins = difficulty === 1 ? 1 : difficulty === 2 ? 2 : 3;
-  const [board, setBoard] = useState(Array(9).fill(""));
-  const [turn, setTurn] = useState<"X" | "O">("X");
-  const [playerWins, setPlayerWins] = useState(0);
-  const [rabbitWins, setRabbitWins] = useState(0);
-  const [draws, setDraws] = useState(0);
-  const winner = winnerOf(board);
+
+function hasFive(board: Stone[], index: number, stone: Stone) {
+  return [[1, 0], [0, 1], [1, 1], [1, -1]].some(([dr, dc]) => gomokuLineLength(board, index, stone, dr, dc) >= 5);
+}
+
+function gomokuCandidates(board: Stone[]) {
+  if (board.every((cell) => !cell)) return [Math.floor(board.length / 2)];
+  const candidates = new Set<number>();
+  board.forEach((stone, index) => {
+    if (!stone) return;
+    const row = Math.floor(index / GOMOKU_SIZE);
+    const column = index % GOMOKU_SIZE;
+    for (let dr = -2; dr <= 2; dr += 1) {
+      for (let dc = -2; dc <= 2; dc += 1) {
+        const nextRow = row + dr;
+        const nextColumn = column + dc;
+        const next = nextRow * GOMOKU_SIZE + nextColumn;
+        if (nextRow >= 0 && nextRow < GOMOKU_SIZE && nextColumn >= 0 && nextColumn < GOMOKU_SIZE && !board[next]) candidates.add(next);
+      }
+    }
+  });
+  return [...candidates];
+}
+
+function chooseGomokuMove(board: Stone[], difficulty: Difficulty) {
+  const candidates = gomokuCandidates(board);
+  const findTactical = (stone: Stone) => candidates.find((index) => {
+    const test = [...board];
+    test[index] = stone;
+    return hasFive(test, index, stone);
+  });
+  const winning = findTactical("white");
+  if (winning !== undefined) return winning;
+  const blocking = findTactical("black");
+  if (blocking !== undefined && difficulty >= 2) return blocking;
+  if (difficulty === 1) return candidates[Math.floor(Math.random() * candidates.length)];
+
+  const center = Math.floor(GOMOKU_SIZE / 2);
+  return candidates
+    .map((index) => {
+      const row = Math.floor(index / GOMOKU_SIZE);
+      const column = index % GOMOKU_SIZE;
+      const testWhite = [...board]; testWhite[index] = "white";
+      const testBlack = [...board]; testBlack[index] = "black";
+      const attack = Math.max(...[[1, 0], [0, 1], [1, 1], [1, -1]].map(([dr, dc]) => gomokuLineLength(testWhite, index, "white", dr, dc)));
+      const defense = Math.max(...[[1, 0], [0, 1], [1, 1], [1, -1]].map(([dr, dc]) => gomokuLineLength(testBlack, index, "black", dr, dc)));
+      const nearby = candidates.length - Math.abs(row - center) - Math.abs(column - center);
+      return { index, score: attack * (difficulty === 3 ? 14 : 9) + defense * (difficulty === 3 ? 12 : 7) + nearby * .08 + Math.random() };
+    })
+    .sort((a, b) => b.score - a.score)[0].index;
+}
+
+function Gomoku({ onComplete, difficulty, stage }: CompleteProps) {
+  const emptyBoard = () => Array<Stone>(GOMOKU_SIZE * GOMOKU_SIZE).fill("");
+  const [board, setBoard] = useState<Stone[]>(emptyBoard);
+  const [turn, setTurn] = useState<"black" | "white">("black");
+  const [winner, setWinner] = useState<Stone>("");
+  const [lastMove, setLastMove] = useState(-1);
+  const [moves, setMoves] = useState(0);
 
   useEffect(() => {
-    if (winner === "X") setPlayerWins((value) => { const next = value + 1; if (next === targetWins) onComplete(targetWins * 420); return next; });
-    else if (winner === "O") setRabbitWins((value) => value + 1);
-    else if (winner === "draw") setDraws((value) => value + 1);
-  }, [winner, onComplete, targetWins]);
-
-  useEffect(() => {
-    if (turn !== "O" || winner) return;
+    if (turn !== "white" || winner) return;
     const timer = window.setTimeout(() => {
-      setBoard((current) => {
-        const empty = current.map((value, index) => value ? -1 : index).filter((index) => index >= 0);
-        if (!empty.length) return current;
-        let choice = empty[Math.floor(Math.random() * empty.length)];
-        if (difficulty >= 2 && empty.includes(4)) choice = 4;
-        if (difficulty === 3) {
-          const winning = tacticalMove(current, "O");
-          const blocking = tacticalMove(current, "X");
-          const corners = empty.filter((index) => [0, 2, 6, 8].includes(index));
-          choice = winning >= 0 ? winning : blocking >= 0 ? blocking : empty.includes(4) ? 4 : corners[0] ?? choice;
-        }
-        const next = [...current]; next[choice] = "O"; return next;
-      });
-      setTurn("X");
-    }, 450);
+      const choice = chooseGomokuMove(board, difficulty);
+      const next = [...board];
+      next[choice] = "white";
+      setBoard(next);
+      setLastMove(choice);
+      setMoves((value) => value + 1);
+      if (hasFive(next, choice, "white")) setWinner("white");
+      else setTurn("black");
+    }, difficulty === 3 ? 650 : 430);
     return () => window.clearTimeout(timer);
-  }, [turn, winner, difficulty]);
+  }, [board, difficulty, turn, winner]);
 
   const play = (index: number) => {
-    if (board[index] || turn !== "X" || winner) return;
-    const next = [...board]; next[index] = "X"; setBoard(next); setTurn("O");
+    if (turn !== "black" || winner || board[index]) return;
+    const next = [...board];
+    next[index] = "black";
+    const nextMoves = moves + 1;
+    setBoard(next);
+    setLastMove(index);
+    setMoves(nextMoves);
+    if (hasFive(next, index, "black")) {
+      setWinner("black");
+      onComplete(Math.max(500, 2300 + stage * 35 - nextMoves * 10));
+    } else setTurn("white");
   };
-  const reset = () => { setBoard(Array(9).fill("")); setTurn("X"); };
+  const reset = () => { setBoard(emptyBoard()); setTurn("black"); setWinner(""); setLastMove(-1); setMoves(0); };
+
   return (
-    <div className="simple-game ttt-game">
-      <GameIntro>나는 하트, 별토끼는 동그라미! {targetWins}판을 먼저 이기면 최종 우승이야.</GameIntro>
-      <div className="mini-hud"><span>나 {playerWins}승 · 토끼 {rabbitWins}승</span><strong>{playerWins} / {targetWins}</strong><i>무승부 {draws}</i></div>
-      <div className="turn-pill">{winner ? (winner === "X" ? "🎉 네가 이겼어!" : winner === "O" ? "🐰 별토끼가 이겼어!" : "🤝 사이좋게 비겼어!") : turn === "X" ? "💗 내 차례" : "🐰 별토끼 생각 중…"}</div>
-      <div className="ttt-board">{board.map((cell, index) => <button type="button" key={index} onClick={() => play(index)} aria-label={`${index + 1}번 칸 ${cell || "비어 있음"}`}>{cell === "X" ? "♥" : cell === "O" ? "○" : ""}</button>)}</div>
-      {winner && <button type="button" onClick={reset}>다시 대결하기</button>}
+    <div className="simple-game gomoku-game">
+      <GameIntro>검은 돌은 나, 흰 돌은 별토끼 컴퓨터야. 가로·세로·대각선으로 먼저 다섯 알을 이어 봐!</GameIntro>
+      <div className="mini-hud"><span>⚫ 나</span><strong>{winner ? (winner === "black" ? "내 승리!" : "별토끼 승리") : turn === "black" ? "내 차례" : "컴퓨터 생각 중…"}</strong><i>⚪ 별토끼 · {moves}수</i></div>
+      <div className="gomoku-board" role="grid" aria-label="15 곱하기 15 오목판">
+        {board.map((stone, index) => (
+          <button type="button" role="gridcell" key={index} onClick={() => play(index)} aria-label={`${Math.floor(index / GOMOKU_SIZE) + 1}행 ${index % GOMOKU_SIZE + 1}열 ${stone || "빈 칸"}`}>
+            {stone && <span className={`${stone} ${lastMove === index ? "last" : ""}`} />}
+          </button>
+        ))}
+      </div>
+      {winner && <div className={`feedback ${winner === "black" ? "right" : "wrong"}`}>{winner === "black" ? "🎉 멋진 오목이야!" : "별토끼가 먼저 이었어. 수를 읽고 다시 도전!"} <button type="button" onClick={reset}>다시 대결</button></div>}
     </div>
   );
 }
@@ -1348,6 +1506,247 @@ function FairyDressUp({ onComplete, difficulty }: CompleteProps) {
       }}>요정 코디 완성!</button>
       {message && <p className="feedback wrong">{message}</p>}
       {done && <Celebration>반짝반짝 멋진 요정이야!</Celebration>}
+    </div>
+  );
+}
+
+const spellingWords = [
+  { word: "cat", korean: "고양이", emoji: "🐱" }, { word: "dog", korean: "강아지", emoji: "🐶" },
+  { word: "sun", korean: "해", emoji: "☀️" }, { word: "moon", korean: "달", emoji: "🌙" },
+  { word: "star", korean: "별", emoji: "⭐" }, { word: "fish", korean: "물고기", emoji: "🐟" },
+  { word: "bird", korean: "새", emoji: "🐦" }, { word: "tree", korean: "나무", emoji: "🌳" },
+  { word: "book", korean: "책", emoji: "📘" }, { word: "milk", korean: "우유", emoji: "🥛" },
+  { word: "apple", korean: "사과", emoji: "🍎" }, { word: "house", korean: "집", emoji: "🏠" },
+  { word: "water", korean: "물", emoji: "💧" }, { word: "smile", korean: "미소", emoji: "😊" },
+  { word: "flower", korean: "꽃", emoji: "🌸" }, { word: "rabbit", korean: "토끼", emoji: "🐰" },
+  { word: "school", korean: "학교", emoji: "🏫" }, { word: "pencil", korean: "연필", emoji: "✏️" },
+  { word: "friend", korean: "친구", emoji: "👭" }, { word: "family", korean: "가족", emoji: "👨‍👩‍👧" },
+  { word: "garden", korean: "정원", emoji: "🌷" }, { word: "yellow", korean: "노랑", emoji: "💛" },
+  { word: "purple", korean: "보라", emoji: "💜" }, { word: "window", korean: "창문", emoji: "🪟" },
+  { word: "cookie", korean: "쿠키", emoji: "🍪" }, { word: "turtle", korean: "거북이", emoji: "🐢" },
+  { word: "monkey", korean: "원숭이", emoji: "🐵" }, { word: "robot", korean: "로봇", emoji: "🤖" },
+  { word: "rainbow", korean: "무지개", emoji: "🌈" }, { word: "princess", korean: "공주", emoji: "👸" },
+];
+
+function EnglishSpelling({ onComplete, difficulty, stage }: CompleteProps) {
+  const target = difficulty === 1 ? 3 : difficulty === 2 ? 4 : 5;
+  const words = useMemo(() => rotate(spellingWords, (stage - 1) * 3).slice(0, target), [stage, target]);
+  const [index, setIndex] = useState(0);
+  const [input, setInput] = useState("");
+  const [mistakes, setMistakes] = useState(0);
+  const [rival, setRival] = useState(0);
+  const [status, setStatus] = useState<"playing" | "won" | "lost">("playing");
+  const current = words[index] ?? words[words.length - 1];
+
+  useEffect(() => {
+    if (status !== "playing") return;
+    const interval = window.setInterval(() => {
+      setRival((value) => {
+        const next = value + 1;
+        if (next >= target) setStatus("lost");
+        return Math.min(target, next);
+      });
+    }, difficulty === 1 ? 3800 : difficulty === 2 ? 3000 : 2300);
+    return () => window.clearInterval(interval);
+  }, [difficulty, status, target]);
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (status !== "playing") return;
+    if (input.trim().toLowerCase() !== current.word) { setMistakes((value) => value + 1); return; }
+    if (index + 1 === target) {
+      setStatus("won");
+      onComplete(Math.max(400, 1200 + stage * 30 - mistakes * 45 - rival * 35));
+    } else {
+      setIndex((value) => value + 1);
+      setInput("");
+    }
+  };
+  const retry = () => { setIndex(0); setInput(""); setMistakes(0); setRival(0); setStatus("playing"); };
+  const hint = current.word.split("").map((letter, letterIndex) => difficulty === 1 || letterIndex === 0 || (difficulty === 2 && letterIndex === current.word.length - 1) ? letter : "_");
+
+  return (
+    <div className="simple-game spelling-game">
+      <GameIntro>그림을 보고 영어 단어를 써 봐. 별토끼 컴퓨터보다 먼저 {target}개를 맞히면 승리!</GameIntro>
+      <div className="rival-race"><span>나 <b>{index} / {target}</b></span><i><em style={{ width: `${(index / target) * 100}%` }} /></i><span>별토끼 <b>{rival} / {target}</b></span></div>
+      <div className="spelling-card"><span>{current.emoji}</span><strong>{current.korean}</strong><div>{hint.map((letter, letterIndex) => <i key={`${letter}-${letterIndex}`}>{letter}</i>)}</div></div>
+      <form className="answer-row" onSubmit={submit}><input autoCapitalize="none" autoComplete="off" spellCheck={false} value={input} onChange={(event) => setInput(event.target.value)} placeholder="영어로 써 보세요" aria-label="영어 단어 입력" disabled={status !== "playing"} /><button type="submit" disabled={status !== "playing"}>정답!</button></form>
+      {mistakes > 0 && status === "playing" && <p className="feedback wrong">한 번 더 천천히 써 보자! · 실수 {mistakes}</p>}
+      {status === "won" && <Celebration>컴퓨터보다 빨랐어! 영어 스펠링 승리!</Celebration>}
+      {status === "lost" && <div className="feedback wrong">별토끼가 먼저 다 썼어! <button type="button" onClick={retry}>다시 경주</button></div>}
+    </div>
+  );
+}
+
+function seededRandom(seed: number) {
+  let value = seed % 2147483647;
+  if (value <= 0) value += 2147483646;
+  return () => ((value = value * 16807 % 2147483647) - 1) / 2147483646;
+}
+
+function buildRaceMaze(size: number, seed: number) {
+  const random = seededRandom(seed);
+  const walls = Array(size * size).fill(true);
+  const start = size + 1;
+  const goal = (size - 2) * size + size - 2;
+  const stack = [start];
+  walls[start] = false;
+  while (stack.length) {
+    const current = stack[stack.length - 1];
+    const row = Math.floor(current / size);
+    const column = current % size;
+    const options = [[-2, 0], [2, 0], [0, -2], [0, 2]]
+      .map(([dr, dc]) => ({ row: row + dr, column: column + dc, dr, dc }))
+      .filter((next) => next.row > 0 && next.row < size - 1 && next.column > 0 && next.column < size - 1 && walls[next.row * size + next.column]);
+    if (!options.length) { stack.pop(); continue; }
+    const next = options[Math.floor(random() * options.length)];
+    walls[(row + next.dr / 2) * size + column + next.dc / 2] = false;
+    const nextIndex = next.row * size + next.column;
+    walls[nextIndex] = false;
+    stack.push(nextIndex);
+  }
+
+  const previous = Array(size * size).fill(-1);
+  const queue = [start];
+  previous[start] = start;
+  for (let cursor = 0; cursor < queue.length; cursor += 1) {
+    const current = queue[cursor];
+    if (current === goal) break;
+    const row = Math.floor(current / size);
+    const column = current % size;
+    [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dr, dc]) => {
+      const nextRow = row + dr;
+      const nextColumn = column + dc;
+      const next = nextRow * size + nextColumn;
+      if (nextRow >= 0 && nextRow < size && nextColumn >= 0 && nextColumn < size && !walls[next] && previous[next] < 0) {
+        previous[next] = current;
+        queue.push(next);
+      }
+    });
+  }
+  const path = [goal];
+  while (path[0] !== start) path.unshift(previous[path[0]]);
+  return { walls, start, goal, path };
+}
+
+function MazeRace({ onComplete, difficulty, stage }: CompleteProps) {
+  const size = difficulty === 1 ? 9 : difficulty === 2 ? 11 : 13;
+  const maze = useMemo(() => buildRaceMaze(size, stage * 7919 + difficulty * 101), [difficulty, size, stage]);
+  const [player, setPlayer] = useState(maze.start);
+  const [aiStep, setAiStep] = useState(0);
+  const [moves, setMoves] = useState(0);
+  const [status, setStatus] = useState<"playing" | "won" | "lost">("playing");
+
+  useEffect(() => {
+    if (status !== "playing") return;
+    const interval = window.setInterval(() => {
+      setAiStep((value) => {
+        const next = value + 1;
+        if (next >= maze.path.length - 1) setStatus("lost");
+        return Math.min(maze.path.length - 1, next);
+      });
+    }, difficulty === 1 ? 1700 : difficulty === 2 ? 1250 : 900);
+    return () => window.clearInterval(interval);
+  }, [difficulty, maze.path.length, status]);
+
+  const move = useCallback((dr: number, dc: number) => {
+    if (status !== "playing") return;
+    const row = Math.floor(player / size);
+    const column = player % size;
+    const nextRow = row + dr;
+    const nextColumn = column + dc;
+    const next = nextRow * size + nextColumn;
+    if (nextRow < 0 || nextRow >= size || nextColumn < 0 || nextColumn >= size || maze.walls[next]) return;
+    setPlayer(next);
+    setMoves((value) => value + 1);
+    if (next === maze.goal) {
+      setStatus("won");
+      onComplete(Math.max(500, 1800 + stage * 35 - moves * 8 - aiStep * 4));
+    }
+  }, [aiStep, maze.goal, maze.walls, moves, onComplete, player, size, stage, status]);
+
+  useEffect(() => {
+    const keyboard = (event: KeyboardEvent) => {
+      const directions: Record<string, [number, number]> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+      if (!directions[event.key]) return;
+      event.preventDefault();
+      move(...directions[event.key]);
+    };
+    window.addEventListener("keydown", keyboard);
+    return () => window.removeEventListener("keydown", keyboard);
+  }, [move]);
+
+  const retry = () => { setPlayer(maze.start); setAiStep(0); setMoves(0); setStatus("playing"); };
+  return (
+    <div className="simple-game maze-race-game">
+      <GameIntro>방향 버튼이나 키보드 화살표로 움직여. 자동으로 달리는 별토끼보다 먼저 깃발에 도착하자!</GameIntro>
+      <div className="rival-race"><span>나 <b>{moves}걸음</b></span><i><em style={{ width: `${Math.min(100, (moves / maze.path.length) * 100)}%` }} /></i><span>별토끼 <b>{aiStep}걸음</b></span></div>
+      <div className="race-maze-wrap">
+        <div className="race-maze" style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }} role="grid" aria-label={`${size} 곱하기 ${size} 미로`}>
+          {maze.walls.map((wall, index) => <div role="gridcell" key={index} className={wall ? "wall" : "path"}>{index === maze.goal ? "🚩" : index === player && index === maze.path[aiStep] ? "👧🐰" : index === player ? "👧" : index === maze.path[aiStep] ? "🐰" : ""}</div>)}
+        </div>
+        <div className="maze-controls" aria-label="미로 이동 버튼"><button type="button" onClick={() => move(-1, 0)}>▲</button><div><button type="button" onClick={() => move(0, -1)}>◀</button><button type="button" onClick={() => move(1, 0)}>▼</button><button type="button" onClick={() => move(0, 1)}>▶</button></div></div>
+      </div>
+      {status === "won" && <Celebration>깃발 도착! 미로 경주에서 이겼어!</Celebration>}
+      {status === "lost" && <div className="feedback wrong">별토끼가 먼저 도착했어! <button type="button" onClick={retry}>다시 경주</button></div>}
+    </div>
+  );
+}
+
+const sceneItems = ["🌳", "🌸", "☁️", "🐦", "🍎", "🏠", "🌈", "🐝", "🍄", "🦋", "☀️", "🐿️", "🌷", "🪨", "🐞", "🪁", "🚲", "🐕", "🌻", "⛲"];
+const changedItems = ["🌴", "🌼", "🌧️", "🦉", "🍐", "🏰", "🌙", "🐠", "🌵", "🐌", "⭐", "🐈", "🌹", "🎁", "🐢", "🎈", "🛴", "🐩", "🌺", "🏖️"];
+
+function SpotTheDifference({ onComplete, difficulty, stage }: CompleteProps) {
+  const target = difficulty === 1 ? 3 : difficulty === 2 ? 5 : 7;
+  const scene = useMemo(() => rotate(sceneItems, stage * 3), [stage]);
+  const differences = useMemo(() => {
+    const random = seededRandom(stage * 3571 + difficulty * 97);
+    const indexes = Array.from({ length: scene.length }, (_, index) => index);
+    for (let index = indexes.length - 1; index > 0; index -= 1) {
+      const swap = Math.floor(random() * (index + 1));
+      [indexes[index], indexes[swap]] = [indexes[swap], indexes[index]];
+    }
+    return indexes.slice(0, target);
+  }, [difficulty, scene.length, stage, target]);
+  const [found, setFound] = useState<number[]>([]);
+  const [rival, setRival] = useState(0);
+  const [misses, setMisses] = useState(0);
+  const [status, setStatus] = useState<"playing" | "won" | "lost">("playing");
+
+  useEffect(() => {
+    if (status !== "playing") return;
+    const interval = window.setInterval(() => {
+      setRival((value) => {
+        const next = value + 1;
+        if (next >= target) setStatus("lost");
+        return Math.min(target, next);
+      });
+    }, difficulty === 1 ? 3600 : difficulty === 2 ? 2700 : 2100);
+    return () => window.clearInterval(interval);
+  }, [difficulty, status, target]);
+
+  const pick = (index: number) => {
+    if (status !== "playing" || found.includes(index)) return;
+    if (!differences.includes(index)) { setMisses((value) => value + 1); return; }
+    const next = [...found, index];
+    setFound(next);
+    if (next.length === target) {
+      setStatus("won");
+      onComplete(Math.max(450, 1500 + stage * 30 - misses * 50 - rival * 35));
+    }
+  };
+  const retry = () => { setFound([]); setRival(0); setMisses(0); setStatus("playing"); };
+  return (
+    <div className="simple-game difference-game">
+      <GameIntro>왼쪽과 거의 같은 오른쪽 그림에서 달라진 곳을 눌러 봐. 별토끼보다 먼저 {target}개를 찾으면 승리!</GameIntro>
+      <div className="rival-race"><span>나 <b>{found.length} / {target}</b></span><i><em style={{ width: `${(found.length / target) * 100}%` }} /></i><span>별토끼 <b>{rival} / {target}</b></span></div>
+      <div className="difference-scenes">
+        <section><strong>원래 그림</strong><div>{scene.map((item, index) => <span key={`${item}-${index}`}>{item}</span>)}</div></section>
+        <section><strong>달라진 그림</strong><div>{scene.map((item, index) => <button type="button" key={`${item}-${index}`} className={found.includes(index) ? "found" : ""} onClick={() => pick(index)} aria-label={`${index + 1}번째 그림`}>{differences.includes(index) ? changedItems[sceneItems.indexOf(item)] : item}</button>)}</div></section>
+      </div>
+      <p className="difference-note">찾은 곳 {found.length} · 헛누름 {misses} {status === "playing" && "· 오른쪽 그림을 눌러 봐!"}</p>
+      {status === "won" && <Celebration>관찰력 최고! 컴퓨터보다 먼저 모두 찾았어!</Celebration>}
+      {status === "lost" && <div className="feedback wrong">별토끼가 먼저 찾았어! <button type="button" onClick={retry}>다시 찾기</button></div>}
     </div>
   );
 }

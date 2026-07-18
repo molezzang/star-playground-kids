@@ -27,3 +27,16 @@ test("offers 24 recommendations with six disclosed affiliate links", async () =>
   assert.match(store, /sponsored noopener noreferrer/);
   assert.doesNotMatch(store, /수수료가 발생하지 않습니다/);
 });
+
+test("provides 23 computer games with 30-stage progression", async () => {
+  const page = await readFile(new URL("page.tsx", appRoot), "utf8");
+
+  assert.equal((page.match(/\{ id: \d+, title:/g) ?? []).length, 23);
+  assert.match(page, /const TOTAL_STAGES = 30/);
+  assert.match(page, /function Gomoku/);
+  assert.match(page, /function EnglishSpelling/);
+  assert.match(page, /function MazeRace/);
+  assert.match(page, /function SpotTheDifference/);
+  assert.match(page, /difficulty === 1 \? 4 : difficulty === 2 \? 8 : 20/);
+  assert.doesNotMatch(page, /삼목 대결/);
+});
