@@ -7,8 +7,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "star-playground-kids.molezzang.chatgpt.site";
   const protocol = requestHeaders.get("x-forwarded-proto") ?? (host.includes("localhost") ? "http" : "https");
   const origin = `${protocol}://${host}`;
-  const title = "별별 놀이터 | 점수와 난이도가 있는 게임 20가지";
-  const description = "끝말잇기, 초성 퀴즈, 로봇 만들기 등 20가지 게임을 난이도별로 즐기고 최고 점수를 저장해 보세요.";
+  const title = "별별 놀이터 | 점수 게임 20가지와 보호자 추천상점";
+  const description = "끝말잇기, 초성 퀴즈, 로봇 만들기 등 20가지 게임을 즐기고, 보호자 추천상점에서 놀이 교구와 장난감도 둘러보세요.";
 
   return {
     title,

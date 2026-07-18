@@ -201,6 +201,10 @@ export default function Home() {
             <span aria-hidden="true">⭐</span>
             <strong>{completed.length * 3}</strong>
           </div>
+          <a className="store-link" href="/store">
+            <span aria-hidden="true">🎁</span>
+            <span><strong>추천상점</strong><small>보호자용</small></span>
+          </a>
           <a className="parent-link" href="#safety">보호자 안내</a>
         </div>
       </header>
@@ -297,9 +301,26 @@ export default function Home() {
         <div className="progress-stars"><strong>{completed.length * 3}</strong><span>모은 별 ⭐</span></div>
       </section>
 
+      <section className="store-teaser" aria-labelledby="store-teaser-title">
+        <div className="store-teaser-art" aria-hidden="true">
+          <span>🧩</span><span>🎨</span><span>🤖</span>
+        </div>
+        <div className="store-teaser-copy">
+          <span>FOR PARENTS · 보호자 추천</span>
+          <h2 id="store-teaser-title">게임에서 좋아했던 놀이를<br />집에서도 이어가요</h2>
+          <p>한글 교구, 만들기 키트, 과학 장난감까지 아이의 관심사에 맞춰 골랐어요.</p>
+          <div className="store-teaser-tags" aria-label="추천 상품 종류">
+            <i>한글·수학</i><i>미술·만들기</i><i>과학·로봇</i><i>보드게임</i>
+          </div>
+        </div>
+        <a className="store-teaser-button" href="/store">
+          별별 추천상점 보기 <span aria-hidden="true">→</span>
+        </a>
+      </section>
+
       <footer id="safety">
-        <div><strong>별별 놀이터</strong><span>광고 없이, 로그인 없이, 마음 편히 놀아요.</span></div>
-        <p>놀이 기록은 이 기기에만 저장돼요. 개인 정보를 입력하지 않아도 됩니다.</p>
+        <div><strong>별별 놀이터</strong><span>게임 중 광고 없이, 로그인 없이, 마음 편히 놀아요.</span></div>
+        <p>추천상점은 보호자용 공간이며 상품 구매는 쿠팡에서 진행돼요. 아이의 개인 정보는 입력하지 않아도 됩니다.</p>
       </footer>
 
       {selectedGame && (
