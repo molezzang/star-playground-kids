@@ -11,6 +11,7 @@ import {
   type FormEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { GameRanking, NicknameDialog, TotalRanking, loadPlayer, submitScore, type Player } from "./ranking";
 
 type Category = "말놀이" | "두뇌" | "만들기" | "빠른게임";
 
@@ -94,6 +95,16 @@ export default function Home() {
   const [completed, setCompleted] = useState<number[]>([]);
   const [scores, setScores] = useState<Record<number, ScoreRecord>>({});
   const [scoreStatus, setScoreStatus] = useState<"loading" | "saved" | "saving" | "offline">("loading");
+  const [player, setPlayer] = useState<Player | null>(null);
+  const [askNickname, setAskNickname] = useState(false);
+  const [rankingVersion, setRankingVersion] = useState(0);
+  const [myRanks, setMyRanks] = useState<Record<number, number>>({});
+
+  useEffect(() => {
+    const saved = loadPlayer();
+    setPlayer(saved);
+    if (!saved && !window.sessionStorage.getItem("star-playground-nickname-later")) setAskNickname(true);
+  }, []);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("star-playground-completed");
@@ -167,7 +178,18 @@ export default function Home() {
       }
       return next;
     });
-  }, [activeGame]);
+    if (player && roundedScore > 0) {
+      const gameId = activeGame;
+      setScoreStatus("saving");
+      submitScore(player, gameId, roundedScore)
+        .then((result) => {
+          if (result) setMyRanks((previous) => ({ ...previous, [gameId]: Number(result.rank) }));
+          setRankingVersion((version) => version + 1);
+          setScoreStatus("saved");
+        })
+        .catch(() => setScoreStatus("offline"));
+    }
+  }, [activeGame, player]);
 
   const selectedGame = games.find((game) => game.id === activeGame) ?? null;
   const totalBestScore = Object.values(scores).reduce((total, score) => total + score.bestScore, 0);
@@ -184,6 +206,9 @@ export default function Home() {
           <span>별별 놀이터</span>
         </a>
         <div className="top-actions">
+          <button type="button" className="nickname-chip" onClick={() => { if (!player) setAskNickname(true); }} aria-label={player ? `내 닉네임 ${player.nickname}` : "닉네임 정하기"}>
+            <span aria-hidden="true">🙂</span>{player ? player.nickname : "닉네임 정하기"}
+          </button>
           <div className="score-wallet" aria-label={`최고 점수 합계 ${totalBestScore}점`}>
             <span aria-hidden="true">🏆</span>
             <strong>{totalBestScore.toLocaleString()}</strong>
@@ -293,6 +318,8 @@ export default function Home() {
         <div className="progress-stars"><strong>{completed.length * 3}</strong><span>모은 별 ⭐</span></div>
       </section>
 
+      <TotalRanking player={player} version={rankingVersion} onRegister={() => setAskNickname(true)} />
+
       <section className="store-teaser" aria-labelledby="store-teaser-title">
         <div className="store-teaser-art" aria-hidden="true">
           <span>🧩</span><span>🎨</span><span>🤖</span>
@@ -315,12 +342,22 @@ export default function Home() {
         <p>추천상점은 보호자용 공간이에요. 아이의 개인 정보는 입력하지 않아도 됩니다.</p>
       </footer>
 
+      {askNickname && (
+        <NicknameDialog
+          onDone={(registered) => { setPlayer(registered); setAskNickname(false); setRankingVersion((version) => version + 1); }}
+          onSkip={() => { window.sessionStorage.setItem("star-playground-nickname-later", "1"); setAskNickname(false); }}
+        />
+      )}
+
       {selectedGame && (
         <GameModal
           game={selectedGame}
           completed={completed.includes(selectedGame.id)}
           score={scores[selectedGame.id]}
           scoreStatus={scoreStatus}
+          player={player}
+          rankingVersion={rankingVersion}
+          myRank={myRanks[selectedGame.id] ?? null}
           onClose={() => setActiveGame(null)}
           onComplete={handleComplete}
         />
@@ -329,7 +366,8 @@ export default function Home() {
   );
 }
 
-function GameModal({ game, completed, score, scoreStatus, onClose, onComplete }: { game: Game; completed: boolean; score?: ScoreRecord; scoreStatus: "loading" | "saved" | "saving" | "offline"; onClose: () => void; onComplete: (score?: number) => void }) {
+function GameModal({ game, completed, score, scoreStatus, player, rankingVersion, myRank, onClose, onComplete }: { game: Game; completed: boolean; score?: ScoreRecord; scoreStatus: "loading" | "saved" | "saving" | "offline"; player: Player | null; rankingVersion: number; myRank: number | null; onClose: () => void; onComplete: (score?: number) => void }) {
+  const [showRanking, setShowRanking] = useState(false);
   const [difficulty, setDifficulty] = useState<Difficulty>(2);
   const [lastAward, setLastAward] = useState<number | null>(null);
   const [stage, setStage] = useState(1);
@@ -376,6 +414,7 @@ function GameModal({ game, completed, score, scoreStatus, onClose, onComplete }:
           </div>
           <div className="modal-header-actions">
             {completed && <span className="already-complete">⭐ 해냈어!</span>}
+            <button className={`ranking-toggle${showRanking ? " active" : ""}`} type="button" onClick={() => setShowRanking((open) => !open)}>{showRanking ? "🎮 게임으로" : "🏆 순위"}</button>
             <button className="close-button" type="button" onClick={onClose} aria-label="게임 닫기">×</button>
           </div>
         </header>
@@ -407,11 +446,13 @@ function GameModal({ game, completed, score, scoreStatus, onClose, onComplete }:
           <div className="stage-brief"><span>🤖 컴퓨터 대결</span><strong>{stage}단계</strong><i>{stage <= 10 ? "기초 탐험" : stage <= 20 ? "실력 성장" : "챔피언 도전"}</i></div>
           {stageCleared && (
             <div className="stage-clear-banner" role="status">
-              <span aria-hidden="true">🎉</span><strong>{stage}단계 성공!</strong>
+              <span aria-hidden="true">🎉</span><strong>{stage}단계 성공!{myRank ? ` · 지금 ${myRank}위` : ""}</strong>
               {stage < TOTAL_STAGES ? <button type="button" onClick={() => moveStage(stage + 1)}>다음 단계 {stage + 1} →</button> : <em>30단계를 모두 완주했어! 🏆</em>}
             </div>
           )}
-          <GameContent key={`${game.id}-${difficulty}-${stage}`} id={game.id} difficulty={effectiveDifficulty} stage={stage} onComplete={finishGame} />
+          {showRanking
+            ? <GameRanking gameId={game.id} player={player} version={rankingVersion} myRank={myRank} />
+            : <GameContent key={`${game.id}-${difficulty}-${stage}`} id={game.id} difficulty={effectiveDifficulty} stage={stage} onComplete={finishGame} />}
         </div>
       </section>
     </div>

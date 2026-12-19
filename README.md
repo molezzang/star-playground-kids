@@ -4,7 +4,7 @@
 
 **바로 놀기:** https://molezzang.github.io/star-playground-kids/
 
-점수와 단계 기록은 각자 쓰는 폰(브라우저)에 저장돼요. 로그인은 필요 없어요.
+처음 들어오면 닉네임을 정해요. 점수는 폰에도 저장되고, 게임마다 순위표(TOP 10)와 전체 합산 랭킹에 올라가요. 로그인은 필요 없어요.
 
 ## 실행하기 (Windows)
 
@@ -20,6 +20,8 @@ npm run dev
 ## 구조
 
 - `app/page.tsx` — 게임 허브와 게임들
+- `app/ranking.tsx` — 닉네임 등록과 순위표 (Supabase)
+- `supabase/leaderboard.sql` — 순위표 DB 설정 (Supabase SQL Editor에서 실행)
 - `app/store/` — 별별 추천상점 (놀이 아이디어 목록)
 - `.github/workflows/deploy.yml` — main에 올리면 GitHub Pages로 자동 배포
 
