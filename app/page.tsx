@@ -332,7 +332,7 @@ export default function Home() {
 
       <footer id="safety">
         <div><strong>별별 놀이터</strong><span>게임 중 광고 없이, 로그인 없이, 마음 편히 놀아요.</span></div>
-        <p>추천상점은 보호자용 공간이며 상품 구매는 쿠팡에서 진행돼요. 아이의 개인 정보는 입력하지 않아도 됩니다.</p>
+        <p>추천상점은 보호자용 공간이에요. 아이의 개인 정보는 입력하지 않아도 됩니다.</p>
       </footer>
 
       {selectedGame && (

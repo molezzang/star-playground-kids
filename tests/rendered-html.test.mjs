@@ -14,18 +14,13 @@ test("keeps the game hub connected to the parent store", async () => {
   assert.match(page, /href="\/store"/);
 });
 
-test("offers 24 recommendations with six disclosed affiliate links", async () => {
+test("offers 24 recommendations without shopping links", async () => {
   const store = await readFile(new URL("store/page.tsx", appRoot), "utf8");
 
-  assert.match(store, /쿠팡 파트너스 제휴 안내/);
-  assert.match(store, /이에 따른 일정액의 수수료를 제공받습니다/);
   assert.match(store, /한글·수학·두뇌/);
   assert.match(store, /과학·로봇·코딩/);
-  assert.equal((store.match(/query: "/g) ?? []).length, 24);
-  assert.equal((store.match(/affiliateUrl: "https:\/\/link\.coupang\.com\/a\//g) ?? []).length, 6);
-  assert.match(store, /쿠팡에서 찾아보기/);
-  assert.match(store, /sponsored noopener noreferrer/);
-  assert.doesNotMatch(store, /수수료가 발생하지 않습니다/);
+  assert.equal((store.match(/badge: "/g) ?? []).length, 24);
+  assert.doesNotMatch(store, /coupang|쿠팡|affiliate/i);
 });
 
 test("provides 23 computer games with 30-stage progression", async () => {

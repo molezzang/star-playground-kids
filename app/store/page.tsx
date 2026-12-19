@@ -6,8 +6,6 @@ type Product = {
   description: string;
   icon: string;
   badge: string;
-  query: string;
-  affiliateUrl?: string;
 };
 
 type StoreCategory = {
@@ -27,10 +25,10 @@ const storeCategories: StoreCategory[] = [
     icon: "🔤",
     color: "#a98cff",
     products: [
-      { name: "초등 저학년 한글 낱말 카드", description: "그림을 보며 낱말과 초성을 자연스럽게 익혀요.", icon: "💬", badge: "초성 퀴즈 연계", query: "초등 저학년 한글 낱말 카드", affiliateUrl: "" },
-      { name: "수학 연산 보드게임", description: "주사위와 카드로 덧셈·뺄셈을 재미있게 연습해요.", icon: "➕", badge: "과일 계산 연계", query: "초등 저학년 수학 연산 보드게임", affiliateUrl: "" },
-      { name: "어린이 IQ 두뇌개발 교구", description: "여러 문제와 모양을 탐색하며 사고력과 집중력을 길러요.", icon: "🧠", badge: "두뇌 추천", query: "어린이 IQ 두뇌개발 교구", affiliateUrl: "" },
-      { name: "미로·숨은그림 워크북", description: "짧게 몰입하며 관찰력과 문제 해결력을 키워요.", icon: "🔎", badge: "가볍게 한 권", query: "초등 저학년 미로 숨은그림찾기 책" },
+      { name: "초등 저학년 한글 낱말 카드", description: "그림을 보며 낱말과 초성을 자연스럽게 익혀요.", icon: "💬", badge: "초성 퀴즈 연계" },
+      { name: "수학 연산 보드게임", description: "주사위와 카드로 덧셈·뺄셈을 재미있게 연습해요.", icon: "➕", badge: "과일 계산 연계" },
+      { name: "어린이 IQ 두뇌개발 교구", description: "여러 문제와 모양을 탐색하며 사고력과 집중력을 길러요.", icon: "🧠", badge: "두뇌 추천" },
+      { name: "미로·숨은그림 워크북", description: "짧게 몰입하며 관찰력과 문제 해결력을 키워요.", icon: "🔎", badge: "가볍게 한 권" },
     ],
   },
   {
@@ -40,10 +38,10 @@ const storeCategories: StoreCategory[] = [
     icon: "🎨",
     color: "#ff86b8",
     products: [
-      { name: "말랑 클레이 세트", description: "색을 섞고 모양을 빚으며 자유롭게 표현해요.", icon: "🌈", badge: "색깔 실험실 연계", query: "어린이 안전 클레이 만들기 세트" },
-      { name: "어린이 비즈 공예", description: "팔찌와 소품을 만들며 소근육과 집중력을 길러요.", icon: "📿", badge: "인기 만들기", query: "초등 여아 비즈 공예 만들기 세트" },
-      { name: "종이접기 꾸러미", description: "색종이와 쉬운 설명서로 동물과 소품을 접어요.", icon: "🦋", badge: "차분한 놀이", query: "어린이 종이접기 색종이 세트 설명서" },
-      { name: "스크래치 아트북", description: "검은 종이를 긁으면 알록달록 그림이 나타나요.", icon: "✨", badge: "반짝 그림판 연계", query: "어린이 스크래치 아트북 세트" },
+      { name: "말랑 클레이 세트", description: "색을 섞고 모양을 빚으며 자유롭게 표현해요.", icon: "🌈", badge: "색깔 실험실 연계" },
+      { name: "어린이 비즈 공예", description: "팔찌와 소품을 만들며 소근육과 집중력을 길러요.", icon: "📿", badge: "인기 만들기" },
+      { name: "종이접기 꾸러미", description: "색종이와 쉬운 설명서로 동물과 소품을 접어요.", icon: "🦋", badge: "차분한 놀이" },
+      { name: "스크래치 아트북", description: "검은 종이를 긁으면 알록달록 그림이 나타나요.", icon: "✨", badge: "반짝 그림판 연계" },
     ],
   },
   {
@@ -53,10 +51,10 @@ const storeCategories: StoreCategory[] = [
     icon: "🤖",
     color: "#64d8c0",
     products: [
-      { name: "코딩 로봇 장난감", description: "버튼과 블록 명령으로 로봇의 움직임을 설계해요.", icon: "🤖", badge: "로봇 만들기 연계", query: "코딩 로봇 장난감", affiliateUrl: "" },
-      { name: "어린이 자석 블록", description: "붙이고 세우며 입체 구조물과 나만의 로봇을 만들어요.", icon: "🧲", badge: "창의력 추천", query: "어린이 자석 블록", affiliateUrl: "" },
-      { name: "어린이 현미경", description: "잎과 실, 작은 물체를 확대해 관찰해요.", icon: "🔬", badge: "관찰 놀이", query: "초등학생 어린이 현미경 과학 교구" },
-      { name: "전기회로 실험 키트", description: "전구와 스위치를 연결하며 전기의 흐름을 배워요.", icon: "💡", badge: "보호자와 함께", query: "초등 저학년 전기회로 실험 키트" },
+      { name: "코딩 로봇 장난감", description: "버튼과 블록 명령으로 로봇의 움직임을 설계해요.", icon: "🤖", badge: "로봇 만들기 연계" },
+      { name: "어린이 자석 블록", description: "붙이고 세우며 입체 구조물과 나만의 로봇을 만들어요.", icon: "🧲", badge: "창의력 추천" },
+      { name: "어린이 현미경", description: "잎과 실, 작은 물체를 확대해 관찰해요.", icon: "🔬", badge: "관찰 놀이" },
+      { name: "전기회로 실험 키트", description: "전구와 스위치를 연결하며 전기의 흐름을 배워요.", icon: "💡", badge: "보호자와 함께" },
     ],
   },
   {
@@ -66,10 +64,10 @@ const storeCategories: StoreCategory[] = [
     icon: "🎲",
     color: "#ffb85c",
     products: [
-      { name: "어린이 메모리 카드 게임", description: "같은 그림을 기억해 찾아내며 집중력을 길러요.", icon: "🃏", badge: "짝꿍 카드 연계", query: "어린이 메모리 카드 게임", affiliateUrl: "" },
-      { name: "낱말 설명 보드게임", description: "말하고 맞히며 어휘력과 표현력을 함께 키워요.", icon: "🗯️", badge: "말놀이 추천", query: "초등 저학년 낱말 어휘 보드게임" },
-      { name: "어린이 전략 보드게임", description: "규칙을 익히고 차례를 기다리며 한 수 앞을 생각해요.", icon: "♟️", badge: "삼목 대결 연계", query: "초등 저학년 전략 보드게임 가족" },
-      { name: "100피스 그림 퍼즐", description: "좋아하는 그림을 완성하며 성취감을 느껴요.", icon: "🧩", badge: "집중력 추천", query: "어린이 100피스 그림 퍼즐" },
+      { name: "어린이 메모리 카드 게임", description: "같은 그림을 기억해 찾아내며 집중력을 길러요.", icon: "🃏", badge: "짝꿍 카드 연계" },
+      { name: "낱말 설명 보드게임", description: "말하고 맞히며 어휘력과 표현력을 함께 키워요.", icon: "🗯️", badge: "말놀이 추천" },
+      { name: "어린이 전략 보드게임", description: "규칙을 익히고 차례를 기다리며 한 수 앞을 생각해요.", icon: "♟️", badge: "삼목 대결 연계" },
+      { name: "100피스 그림 퍼즐", description: "좋아하는 그림을 완성하며 성취감을 느껴요.", icon: "🧩", badge: "집중력 추천" },
     ],
   },
   {
@@ -79,10 +77,10 @@ const storeCategories: StoreCategory[] = [
     icon: "📚",
     color: "#8cb8ff",
     products: [
-      { name: "초등 저학년 동화책", description: "혼자 읽기 시작한 아이를 위한 짧고 재미있는 이야기예요.", icon: "📖", badge: "읽기 습관", query: "초등 저학년 창작 동화책 세트" },
-      { name: "어린이 수수께끼 책", description: "가족과 문제를 내고 맞히며 말놀이를 즐겨요.", icon: "❓", badge: "스무고개 연계", query: "초등 저학년 수수께끼 퀴즈 책" },
-      { name: "부드러운 색연필 세트", description: "잡기 편하고 색이 선명한 어린이용 미술 도구예요.", icon: "🖍️", badge: "그림 그리기", query: "초등학생 어린이 색연필 세트" },
-      { name: "귀여운 학용품 세트", description: "필통과 연필, 지우개를 한 번에 준비해요.", icon: "✏️", badge: "새 학기 추천", query: "초등 여아 귀여운 학용품 세트" },
+      { name: "초등 저학년 동화책", description: "혼자 읽기 시작한 아이를 위한 짧고 재미있는 이야기예요.", icon: "📖", badge: "읽기 습관" },
+      { name: "어린이 수수께끼 책", description: "가족과 문제를 내고 맞히며 말놀이를 즐겨요.", icon: "❓", badge: "스무고개 연계" },
+      { name: "부드러운 색연필 세트", description: "잡기 편하고 색이 선명한 어린이용 미술 도구예요.", icon: "🖍️", badge: "그림 그리기" },
+      { name: "귀여운 학용품 세트", description: "필통과 연필, 지우개를 한 번에 준비해요.", icon: "✏️", badge: "새 학기 추천" },
     ],
   },
   {
@@ -92,17 +90,13 @@ const storeCategories: StoreCategory[] = [
     icon: "🛝",
     color: "#ff7f8e",
     products: [
-      { name: "어린이 줄넘기", description: "키에 맞게 길이를 조절하고 리듬감 있게 뛰어 봐요.", icon: "〰️", badge: "매일 10분", query: "초등학생 어린이 길이조절 줄넘기" },
-      { name: "소프트 캐치볼", description: "부드러운 공으로 던지고 받는 연습을 안전하게 해요.", icon: "🥎", badge: "가족 놀이", query: "어린이 소프트 캐치볼 세트" },
-      { name: "고리 던지기", description: "거리와 점수를 정해 온 가족이 함께 겨뤄요.", icon: "⭕", badge: "집중력 운동", query: "어린이 고리 던지기 놀이 세트" },
-      { name: "어린이 배드민턴", description: "가벼운 라켓으로 공을 주고받으며 몸을 움직여요.", icon: "🏸", badge: "야외 추천", query: "초등학생 어린이 배드민턴 라켓 세트" },
+      { name: "어린이 줄넘기", description: "키에 맞게 길이를 조절하고 리듬감 있게 뛰어 봐요.", icon: "〰️", badge: "매일 10분" },
+      { name: "소프트 캐치볼", description: "부드러운 공으로 던지고 받는 연습을 안전하게 해요.", icon: "🥎", badge: "가족 놀이" },
+      { name: "고리 던지기", description: "거리와 점수를 정해 온 가족이 함께 겨뤄요.", icon: "⭕", badge: "집중력 운동" },
+      { name: "어린이 배드민턴", description: "가벼운 라켓으로 공을 주고받으며 몸을 움직여요.", icon: "🏸", badge: "야외 추천" },
     ],
   },
 ];
-
-function coupangSearchUrl(query: string) {
-  return `https://www.coupang.com/np/search?q=${encodeURIComponent(query)}`;
-}
 
 export const metadata: Metadata = {
   title: "별별 추천상점 | 아이 놀이 교구와 장난감",
@@ -143,15 +137,6 @@ export default function StorePage() {
         </div>
       </section>
 
-      <aside className="store-notice" aria-label="구매 및 제휴 안내">
-        <span aria-hidden="true">🛡️</span>
-        <div>
-          <strong>쿠팡 파트너스 제휴 안내</strong>
-          <p className="affiliate-disclosure">이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
-          <small>구매·결제·배송·환불은 쿠팡에서 진행되며 구매자에게 추가 비용은 발생하지 않습니다.</small>
-        </div>
-      </aside>
-
       <nav className="store-category-nav" aria-label="추천상점 카테고리">
         {storeCategories.map((category) => (
           <a key={category.id} href={`#${category.id}`} style={{ "--store-color": category.color } as CSSProperties}>
@@ -179,15 +164,6 @@ export default function StorePage() {
                     <span className="product-badge">{product.badge}</span>
                     <h3>{product.name}</h3>
                     <p>{product.description}</p>
-                    <a
-                      href={product.affiliateUrl ?? coupangSearchUrl(product.query)}
-                      target="_blank"
-                      rel={product.affiliateUrl ? "sponsored noopener noreferrer" : "noopener noreferrer"}
-                      aria-label={`${product.name} ${product.affiliateUrl ? "제휴 링크로" : "쿠팡에서"} 검색하기, 새 창 열림`}
-                    >
-                      <span>{product.affiliateUrl && <small className="affiliate-link-label">제휴</small>}쿠팡에서 찾아보기</span>
-                      <span aria-hidden="true">↗</span>
-                    </a>
                   </div>
                 </article>
               ))}
@@ -204,7 +180,7 @@ export default function StorePage() {
 
       <footer className="store-footer">
         <div><strong>별별 추천상점</strong><span>보호자와 함께 고르는 놀이·배움 큐레이션</span></div>
-        <p>특정 상품의 판매자가 아니며, 상품 정보와 거래 조건은 쿠팡의 상품 페이지에서 확인해 주세요.</p>
+        <p>판매하는 곳이 아니에요. 놀이 아이디어로만 참고해 주세요.</p>
       </footer>
     </main>
   );

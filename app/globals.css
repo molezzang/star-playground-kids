@@ -183,7 +183,6 @@ main { min-height: 100vh; overflow: hidden; position: relative; }
 .store-notice div { display: block; }
 .store-notice strong { display: block; margin-bottom: 4px; color: #6b5424; font-size: .78rem; }
 .store-notice p { margin: 0; font-size: .67rem; font-weight: 650; line-height: 1.65; word-break: keep-all; }
-.store-notice .affiliate-disclosure { color: #5f481c; font-size: .72rem; font-weight: 900; }
 .store-notice small { display: block; margin-top: 4px; color: #82734e; font-size: .61rem; font-weight: 650; line-height: 1.55; }
 .store-category-nav { width: min(1120px, calc(100% - 40px)); margin: 0 auto 54px; display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; position: sticky; z-index: 10; top: 10px; padding: 10px; border: 2px solid rgba(255,255,255,.9); border-radius: 22px; background: rgba(255,253,249,.84); backdrop-filter: blur(12px); box-shadow: 0 9px 25px rgba(85,65,100,.08); }
 .store-category-nav a { display: flex; align-items: center; gap: 6px; padding: 9px 12px; border: 2px solid color-mix(in srgb, var(--store-color), white 75%); border-radius: 999px; color: color-mix(in srgb, var(--store-color), #4d3e55 38%); background: color-mix(in srgb, var(--store-color), white 91%); font-size: .68rem; font-weight: 900; transition: transform .2s ease; }
@@ -210,7 +209,6 @@ main { min-height: 100vh; overflow: hidden; position: relative; }
 .product-copy p { margin: 0 0 17px; color: var(--muted); font-size: .67rem; font-weight: 650; line-height: 1.65; word-break: keep-all; }
 .product-copy > a { width: 100%; margin-top: auto; display: flex; align-items: center; justify-content: space-between; padding: 11px 12px; border-radius: 13px; color: white; background: color-mix(in srgb, var(--store-color), #66506e 18%); font-size: .66rem; font-weight: 950; }
 .product-copy > a > span:first-child { display: flex; align-items: center; gap: 6px; }
-.affiliate-link-label { padding: 3px 5px; border-radius: 999px; color: color-mix(in srgb, var(--store-color), #4b3b51 45%); background: rgba(255,255,255,.85); font-size: .5rem; font-weight: 950; }
 .store-footer-note { width: min(1030px, calc(100% - 40px)); margin: 0 auto 65px; padding: 23px 26px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; border: 3px solid white; border-radius: 25px; background: linear-gradient(135deg, #e8faef, #f3fff7); box-shadow: 0 12px 28px rgba(70,113,81,.08); }
 .store-footer-note > span { font-size: 2.5rem; }
 .store-footer-note div { display: block; }
