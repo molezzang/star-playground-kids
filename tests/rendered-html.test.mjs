@@ -11,7 +11,7 @@ test("keeps the game hub connected to the parent store", async () => {
   assert.match(page, /게임 골라보기/);
   assert.match(page, /최고 점수/);
   assert.match(page, /별별 추천상점 보기/);
-  assert.match(page, /href="\/store"/);
+  assert.match(page, /href="store\/"/);
 });
 
 test("offers 24 recommendations without shopping links", async () => {

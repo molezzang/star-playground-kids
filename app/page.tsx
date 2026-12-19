@@ -26,9 +26,9 @@ type Game = {
 
 type Difficulty = 1 | 2 | 3;
 
+const SCORE_STORAGE_KEY = "star-playground-scores";
+
 type ScoreRecord = {
-  id?: number;
-  playerId?: string;
   gameId: number;
   bestScore: number;
   lastScore: number;
@@ -92,7 +92,6 @@ export default function Home() {
   const [category, setCategory] = useState<"전체" | Category>("전체");
   const [search, setSearch] = useState("");
   const [completed, setCompleted] = useState<number[]>([]);
-  const [playerId, setPlayerId] = useState("");
   const [scores, setScores] = useState<Record<number, ScoreRecord>>({});
   const [scoreStatus, setScoreStatus] = useState<"loading" | "saved" | "saving" | "offline">("loading");
 
@@ -108,23 +107,14 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    let id = window.localStorage.getItem("star-playground-player-id") ?? "";
-    if (!/^star_[a-z0-9-]{12,64}$/.test(id)) {
-      id = `star_${window.crypto.randomUUID()}`;
-      window.localStorage.setItem("star-playground-player-id", id);
+    // 점수는 각 기기(아이 폰)에 저장돼요. 서버 없이 GitHub Pages에서도 동작해요.
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(SCORE_STORAGE_KEY) ?? "{}") as Record<number, ScoreRecord>;
+      setScores(saved && typeof saved === "object" ? saved : {});
+    } catch {
+      window.localStorage.removeItem(SCORE_STORAGE_KEY);
     }
-    setPlayerId(id);
-
-    fetch(`/api/scores?playerId=${encodeURIComponent(id)}`)
-      .then((response) => {
-        if (!response.ok) throw new Error("score load failed");
-        return response.json() as Promise<{ scores: ScoreRecord[] }>;
-      })
-      .then(({ scores: savedScores }) => {
-        setScores(Object.fromEntries(savedScores.map((score) => [score.gameId, score])));
-        setScoreStatus("saved");
-      })
-      .catch(() => setScoreStatus("offline"));
+    setScoreStatus("saved");
   }, []);
 
   useEffect(() => {
@@ -160,7 +150,7 @@ export default function Home() {
     const roundedScore = Math.max(0, Math.round(score));
     setScores((previous) => {
       const old = previous[activeGame];
-      return {
+      const next = {
         ...previous,
         [activeGame]: {
           gameId: activeGame,
@@ -169,25 +159,15 @@ export default function Home() {
           totalPlays: (old?.totalPlays ?? 0) + 1,
         },
       };
-    });
-
-    if (!playerId) return;
-    setScoreStatus("saving");
-    fetch("/api/scores", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ playerId, gameId: activeGame, score: roundedScore }),
-    })
-      .then((response) => {
-        if (!response.ok) throw new Error("score save failed");
-        return response.json() as Promise<{ score: ScoreRecord }>;
-      })
-      .then(({ score: savedScore }) => {
-        setScores((previous) => ({ ...previous, [activeGame]: savedScore }));
+      try {
+        window.localStorage.setItem(SCORE_STORAGE_KEY, JSON.stringify(next));
         setScoreStatus("saved");
-      })
-      .catch(() => setScoreStatus("offline"));
-  }, [activeGame, playerId]);
+      } catch {
+        setScoreStatus("offline");
+      }
+      return next;
+    });
+  }, [activeGame]);
 
   const selectedGame = games.find((game) => game.id === activeGame) ?? null;
   const totalBestScore = Object.values(scores).reduce((total, score) => total + score.bestScore, 0);
@@ -213,7 +193,7 @@ export default function Home() {
             <span aria-hidden="true">⭐</span>
             <strong>{completed.length * 3}</strong>
           </div>
-          <a className="store-link" href="/store">
+          <a className="store-link" href="store/">
             <span aria-hidden="true">🎁</span>
             <span><strong>추천상점</strong><small>보호자용</small></span>
           </a>
@@ -325,7 +305,7 @@ export default function Home() {
             <i>한글·수학</i><i>미술·만들기</i><i>과학·로봇</i><i>보드게임</i>
           </div>
         </div>
-        <a className="store-teaser-button" href="/store">
+        <a className="store-teaser-button" href="store/">
           별별 추천상점 보기 <span aria-hidden="true">→</span>
         </a>
       </section>

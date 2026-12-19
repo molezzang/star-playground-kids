@@ -107,13 +107,13 @@ export default function StorePage() {
   return (
     <main className="store-page">
       <header className="store-topbar">
-        <a className="brand" href="/" aria-label="별별 놀이터로 돌아가기">
+        <a className="brand" href="../" aria-label="별별 놀이터로 돌아가기">
           <span className="brand-mark" aria-hidden="true">★</span>
           <span>별별 놀이터</span>
         </a>
         <div className="store-top-actions">
           <span className="parent-zone"><span aria-hidden="true">👨‍👩‍👧</span> 보호자용 공간</span>
-          <a className="back-to-games" href="/">게임으로 돌아가기</a>
+          <a className="back-to-games" href="../">게임으로 돌아가기</a>
         </div>
       </header>
 
@@ -175,7 +175,7 @@ export default function StorePage() {
       <section className="store-footer-note">
         <span aria-hidden="true">🌱</span>
         <div><strong>상품보다 아이의 관심이 먼저예요</strong><p>연령, 사용 환경, 안전표시와 보호자 후기를 확인한 뒤 아이에게 맞는 제품을 선택해 주세요.</p></div>
-        <a href="/">게임하러 가기 →</a>
+        <a href="../">게임하러 가기 →</a>
       </section>
 
       <footer className="store-footer">
