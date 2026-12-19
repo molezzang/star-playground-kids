@@ -443,3 +443,42 @@ footer div { display: flex; flex-direction: column; gap: 5px; } footer strong { 
 /* 🏒 */
 .hockey-wrap { position: relative; width: min(320px, 100%); margin: 0 auto; border-radius: 22px; overflow: hidden; border: 4px solid white; box-shadow: var(--shadow); }
 .hockey-table { display: block; width: 100%; height: auto; touch-action: none; }
+
+/* 폰: 게임 창을 한 화면에 (스크롤 없이) */
+.fit-box { position: relative; width: 100%; }
+.fit-inner { transform-origin: top left; }
+@media (max-width: 720px) {
+  .modal-backdrop { padding: 0; align-items: stretch; }
+  .game-modal { width: 100%; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; }
+  .modal-header { padding: 7px 10px; gap: 8px; }
+  .modal-title-wrap { gap: 8px; min-width: 0; }
+  .modal-icon { width: 34px; height: 34px; border-radius: 11px; font-size: 1.25rem; }
+  .modal-title-wrap span:not(.modal-icon) { display: none; }
+  .modal-title-wrap h2 { font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .modal-header-actions { gap: 6px; }
+  .ranking-toggle { padding: 6px 10px; font-size: .72rem; }
+  .close-button { width: 34px; height: 34px; }
+  .session-bar { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 6px; padding: 6px 8px; }
+  .difficulty-picker { flex: 1; gap: 4px; min-width: 0; }
+  .difficulty-picker button { flex: 1; padding: 6px 2px; font-size: .66rem; white-space: nowrap; }
+  .stage-picker { flex: 0 0 auto; gap: 3px; padding: 3px 4px; }
+  .stage-picker button { width: 24px; height: 24px; }
+  .stage-picker small { display: none; }
+  .stage-picker strong { font-size: .72rem; white-space: nowrap; }
+  .score-summary, .stage-progress, .stage-brief { display: none; }
+  .game-stage { display: flex; flex-direction: column; padding: 8px 10px 10px; overflow-y: auto; }
+  .stage-timer { flex: 0 0 auto; margin: 0 auto 6px; padding: 5px 10px; font-size: .72rem; }
+  .stage-clear-banner { flex: 0 0 auto; margin-bottom: 6px; }
+  .score-pop { position: absolute; top: 8px; right: 10px; margin: 0; }
+  .timed-area { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  .timed-area > .fit-box { flex: 1 1 0; min-height: 0; overflow: hidden; }
+  .time-up-cover { inset: 0; }
+  .game-intro { margin: 0 auto 6px; font-size: .74rem; line-height: 1.4; }
+  .mini-hud { margin-bottom: 6px; padding: 6px 10px; }
+  .pitch, .court, .ballpark { height: 330px; }
+  .ranking-panel { padding-bottom: 8px; }
+}
+@media (max-width: 720px) {
+  .robot-canvas, .fairy-stage { zoom: .68; }
+  .robot-palette, .dressup-palette { padding: 10px; }
+}

@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  type ReactNode,
+  useLayoutEffect,
   useCallback,
   useEffect,
   useMemo,
@@ -386,6 +388,41 @@ export default function Home() {
   );
 }
 
+// 폰에서는 게임이 화면 높이에 딱 맞게 줄어들어요 (스크롤 없이 한 화면에).
+function FitBox({ children }: { children: ReactNode }) {
+  const outerRef = useRef<HTMLDivElement | null>(null);
+  const innerRef = useRef<HTMLDivElement | null>(null);
+  const [scale, setScale] = useState(1);
+
+  useLayoutEffect(() => {
+    const outer = outerRef.current;
+    const inner = innerRef.current;
+    if (!outer || !inner) return;
+    const update = () => {
+      if (window.innerWidth > 720) { setScale(1); return; }
+      const available = outer.clientHeight;
+      const natural = inner.scrollHeight;
+      if (!available || !natural) return;
+      const next = Math.max(0.5, Math.min(1, (available - 2) / natural));
+      setScale((previous) => (Math.abs(previous - next) > 0.008 ? next : previous));
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(outer);
+    observer.observe(inner);
+    window.addEventListener("resize", update);
+    update();
+    return () => { observer.disconnect(); window.removeEventListener("resize", update); };
+  }, []);
+
+  return (
+    <div ref={outerRef} className="fit-box">
+      <div ref={innerRef} className="fit-inner" style={scale < 1 ? { transform: `scale(${scale})`, width: `${100 / scale}%` } : undefined}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 function GameModal({ game, completed, score, scoreStatus, player, rankingVersion, myRank, onClose, onComplete }: { game: Game; completed: boolean; score?: ScoreRecord; scoreStatus: "loading" | "saved" | "saving" | "offline"; player: Player | null; rankingVersion: number; myRank: number | null; onClose: () => void; onComplete: (score?: number) => void }) {
   const [showRanking, setShowRanking] = useState(false);
   const [difficulty, setDifficulty] = useState<Difficulty>(2);
@@ -501,7 +538,9 @@ function GameModal({ game, completed, score, scoreStatus, player, rankingVersion
                 onPointerDownCapture={() => { if (!timerStarted) setTimerStarted(true); }}
                 onKeyDownCapture={() => { if (!timerStarted) setTimerStarted(true); }}
               >
-                <GameContent key={`${game.id}-${difficulty}-${stage}-${attempt}`} id={game.id} difficulty={effectiveDifficulty} stage={stage} onComplete={finishGame} />
+                <FitBox>
+                  <GameContent key={`${game.id}-${difficulty}-${stage}-${attempt}`} id={game.id} difficulty={effectiveDifficulty} stage={stage} onComplete={finishGame} />
+                </FitBox>
                 {timeUp && (
                   <div className="time-up-cover" role="alert">
                     <span aria-hidden="true">⏰</span>
