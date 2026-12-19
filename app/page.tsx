@@ -11,9 +11,10 @@ import {
   type FormEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { AirHockey, BasketballShot, HomeRunDerby, PenaltyKick } from "./sports";
 import { GameRanking, NicknameDialog, TotalRanking, loadPlayer, submitScore, type Player } from "./ranking";
 
-type Category = "말놀이" | "두뇌" | "만들기" | "빠른게임";
+type Category = "말놀이" | "두뇌" | "만들기" | "빠른게임" | "스포츠";
 
 type Game = {
   id: number;
@@ -45,6 +46,21 @@ type CompleteProps = {
 
 const TOTAL_STAGES = 30;
 
+// 단계마다 시간 제한(초). null 이면 게임이 자체 타이머/라이벌로 시간을 재요.
+const STAGE_TIME_BASE: Record<number, number | null> = {
+  1: 50, 2: 35, 3: 40, 4: 35, 5: 55, 6: null, 7: 30, 8: 22, 9: 22, 10: 40,
+  11: 25, 12: 30, 13: 30, 14: 40, 15: 35, 16: 120, 17: 40, 18: 90, 19: 100, 20: 25,
+  21: 45, 22: 40, 23: 45, 24: null, 25: null, 26: null, 27: null,
+};
+
+function stageTimeLimit(gameId: number, difficulty: Difficulty, stage: number) {
+  const base = STAGE_TIME_BASE[gameId];
+  if (!base) return null;
+  const diffFactor = difficulty === 1 ? 1.2 : difficulty === 2 ? 1 : 0.8;
+  const stageFactor = 1 - (stage - 1) * 0.013;
+  return Math.max(10, Math.round(base * diffFactor * stageFactor));
+}
+
 const games: Game[] = [
   { id: 1, title: "끝말잇기", description: "별토끼 컴퓨터와 낱말 대결!", icon: "🍎", category: "말놀이", color: "#ff91b8", tag: "인기" },
   { id: 2, title: "초성 퀴즈", description: "꼬불꼬불 초성을 보고 정답 찾기", icon: "🔤", category: "말놀이", color: "#a98cff" },
@@ -65,13 +81,17 @@ const games: Game[] = [
   { id: 17, title: "반짝 그림판", description: "알록달록 자유롭게 그림을 그려 봐", icon: "🖍️", category: "만들기", color: "#f5a6d2" },
   { id: 18, title: "별빛 퍼즐", description: "조각을 움직여 숫자를 가지런히!", icon: "⭐", category: "두뇌", color: "#efbf47" },
   { id: 19, title: "멜로디 기억", description: "반짝인 색깔 순서를 기억해 눌러 봐", icon: "🎵", category: "두뇌", color: "#8f83ec" },
-  { id: 20, title: "요정 코디", description: "머리와 옷, 장식을 골라 꾸며 줘", icon: "🧚", category: "만들기", color: "#ff86b8", tag: "NEW" },
-  { id: 21, title: "영어 스펠링", description: "그림을 보고 컴퓨터보다 먼저 영어 쓰기", icon: "🔠", category: "말놀이", color: "#7a9df5", tag: "NEW" },
-  { id: 22, title: "숲속 미로 경주", description: "별토끼 컴퓨터보다 먼저 출구 찾기", icon: "🧭", category: "두뇌", color: "#58c994", tag: "NEW" },
-  { id: 23, title: "틀린 그림 찾기", description: "비슷한 두 화면의 다른 곳을 찾아 대결!", icon: "🖼️", category: "두뇌", color: "#ef8aa9", tag: "NEW" },
+  { id: 20, title: "요정 코디", description: "머리와 옷, 장식을 골라 꾸며 줘", icon: "🧚", category: "만들기", color: "#ff86b8" },
+  { id: 21, title: "영어 스펠링", description: "그림을 보고 컴퓨터보다 먼저 영어 쓰기", icon: "🔠", category: "말놀이", color: "#7a9df5" },
+  { id: 22, title: "숲속 미로 경주", description: "별토끼 컴퓨터보다 먼저 출구 찾기", icon: "🧭", category: "두뇌", color: "#58c994" },
+  { id: 23, title: "틀린 그림 찾기", description: "비슷한 두 화면의 다른 곳을 찾아 대결!", icon: "🖼️", category: "두뇌", color: "#ef8aa9" },
+  { id: 24, title: "승부차기", description: "골키퍼를 피해 골문 구석으로 슛!", icon: "⚽", category: "스포츠", color: "#4fc37a", tag: "NEW" },
+  { id: 25, title: "농구 슛", description: "힘 조절 딱 맞춰서 클린슛!", icon: "🏀", category: "스포츠", color: "#ff9a4d", tag: "NEW" },
+  { id: 26, title: "홈런 더비", description: "변화구를 이겨내고 홈런 펑펑!", icon: "⚾", category: "스포츠", color: "#e8687a", tag: "NEW" },
+  { id: 27, title: "에어하키", description: "손가락으로 패들을 움직여 별토끼와 대결", icon: "🏒", category: "스포츠", color: "#5b8dff", tag: "NEW" },
 ];
 
-const categories: Array<"전체" | Category> = ["전체", "말놀이", "두뇌", "만들기", "빠른게임"];
+const categories: Array<"전체" | Category> = ["전체", "스포츠", "말놀이", "두뇌", "만들기", "빠른게임"];
 
 function shuffle<T>(items: T[]) {
   const copy = [...items];
@@ -250,7 +270,7 @@ export default function Home() {
       <section className="game-library" aria-labelledby="game-library-title">
         <div className="section-heading">
           <div>
-            <span className="section-kicker">23가지 재미 · 게임마다 30단계</span>
+            <span className="section-kicker">{games.length}가지 재미 · 게임마다 30단계</span>
             <h2 id="game-library-title">게임 골라보기</h2>
           </div>
           <label className="search-box">
@@ -269,7 +289,7 @@ export default function Home() {
               aria-pressed={category === item}
               onClick={() => setCategory(item)}
             >
-              {item === "전체" ? "🌟 " : item === "말놀이" ? "💬 " : item === "두뇌" ? "🧠 " : item === "만들기" ? "🎨 " : "⚡ "}
+              {item === "전체" ? "🌟 " : item === "말놀이" ? "💬 " : item === "두뇌" ? "🧠 " : item === "만들기" ? "🎨 " : item === "스포츠" ? "🏅 " : "⚡ "}
               {item}
             </button>
           ))}
@@ -375,6 +395,22 @@ function GameModal({ game, completed, score, scoreStatus, player, rankingVersion
   const [stageCleared, setStageCleared] = useState(false);
   const stageBand = Math.min(3, Math.ceil(stage / 10)) as Difficulty;
   const effectiveDifficulty = Math.max(difficulty, stageBand) as Difficulty;
+  const timeLimit = stageTimeLimit(game.id, effectiveDifficulty, stage);
+  const [attempt, setAttempt] = useState(0);
+  const [timeLeft, setTimeLeft] = useState<number | null>(timeLimit);
+  const [timerStarted, setTimerStarted] = useState(false);
+  const timeUp = timeLimit !== null && timeLeft === 0 && !stageCleared;
+
+  useEffect(() => {
+    setTimeLeft(timeLimit);
+    setTimerStarted(false);
+  }, [timeLimit, attempt, game.id, stage, difficulty]);
+
+  useEffect(() => {
+    if (timeLimit === null || !timerStarted || stageCleared || showRanking || timeLeft === null || timeLeft <= 0) return;
+    const tick = window.setTimeout(() => setTimeLeft((value) => (value === null ? null : Math.max(0, value - 1))), 1000);
+    return () => window.clearTimeout(tick);
+  }, [timeLimit, timerStarted, stageCleared, showRanking, timeLeft]);
 
   useEffect(() => {
     const saved = Number(window.localStorage.getItem(`star-playground-unlocked-${game.id}`) ?? "1");
@@ -386,16 +422,17 @@ function GameModal({ game, completed, score, scoreStatus, player, rankingVersion
   }, [game.id]);
 
   const finishGame = useCallback((baseScore = 100) => {
-    if (stageCleared) return;
+    if (stageCleared || timeUp) return;
     const multiplier = difficulty === 1 ? 1 : difficulty === 2 ? 1.5 : 2;
-    const finalScore = Math.round(baseScore * multiplier + stage * 20);
+    const timeBonus = timeLeft ? timeLeft * 12 : 0;
+    const finalScore = Math.round(baseScore * multiplier + stage * 20 + timeBonus);
     const nextUnlocked = Math.min(TOTAL_STAGES, Math.max(unlockedStage, stage + 1));
     setUnlockedStage(nextUnlocked);
     window.localStorage.setItem(`star-playground-unlocked-${game.id}`, String(nextUnlocked));
     setStageCleared(true);
     setLastAward(finalScore);
     onComplete(finalScore);
-  }, [difficulty, game.id, onComplete, stage, stageCleared, unlockedStage]);
+  }, [difficulty, game.id, onComplete, stage, stageCleared, timeLeft, timeUp, unlockedStage]);
 
   const moveStage = (nextStage: number) => {
     if (nextStage < 1 || nextStage > unlockedStage || nextStage > TOTAL_STAGES) return;
@@ -450,9 +487,31 @@ function GameModal({ game, completed, score, scoreStatus, player, rankingVersion
               {stage < TOTAL_STAGES ? <button type="button" onClick={() => moveStage(stage + 1)}>다음 단계 {stage + 1} →</button> : <em>30단계를 모두 완주했어! 🏆</em>}
             </div>
           )}
+          {!showRanking && timeLimit !== null && !stageCleared && (
+            <div className={`stage-timer${timeLeft !== null && timeLeft <= 5 ? " hurry" : ""}`} role="timer" aria-live="off">
+              <span>⏱ {timerStarted ? `${timeLeft}초` : `${timeLimit}초 · 터치하면 시작!`}</span>
+              <div><i style={{ width: `${((timeLeft ?? 0) / timeLimit) * 100}%` }} /></div>
+            </div>
+          )}
           {showRanking
             ? <GameRanking gameId={game.id} player={player} version={rankingVersion} myRank={myRank} />
-            : <GameContent key={`${game.id}-${difficulty}-${stage}`} id={game.id} difficulty={effectiveDifficulty} stage={stage} onComplete={finishGame} />}
+            : (
+              <div
+                className="timed-area"
+                onPointerDownCapture={() => { if (!timerStarted) setTimerStarted(true); }}
+                onKeyDownCapture={() => { if (!timerStarted) setTimerStarted(true); }}
+              >
+                <GameContent key={`${game.id}-${difficulty}-${stage}-${attempt}`} id={game.id} difficulty={effectiveDifficulty} stage={stage} onComplete={finishGame} />
+                {timeUp && (
+                  <div className="time-up-cover" role="alert">
+                    <span aria-hidden="true">⏰</span>
+                    <strong>시간 초과!</strong>
+                    <p>조금만 더 빨리! 다시 도전해 보자.</p>
+                    <button type="button" onClick={() => setAttempt((value) => value + 1)}>다시 도전 ↻</button>
+                  </div>
+                )}
+              </div>
+            )}
         </div>
       </section>
     </div>
@@ -485,6 +544,10 @@ function GameContent({ id, onComplete, difficulty, stage }: { id: number; onComp
     case 21: return <EnglishSpelling {...props} />;
     case 22: return <MazeRace {...props} />;
     case 23: return <SpotTheDifference {...props} />;
+    case 24: return <PenaltyKick {...props} />;
+    case 25: return <BasketballShot {...props} />;
+    case 26: return <HomeRunDerby {...props} />;
+    case 27: return <AirHockey {...props} />;
     default: return null;
   }
 }
@@ -512,7 +575,7 @@ function WordChain({ onComplete, difficulty, stage }: CompleteProps) {
   const [thinking, setThinking] = useState(false);
   const timerRef = useRef<number | null>(null);
   const needed = Array.from(turns[turns.length - 1].word).at(-1) ?? "";
-  const target = difficulty === 1 ? 3 : difficulty === 2 ? 5 : 7;
+  const target = difficulty === 1 ? 4 : difficulty === 2 ? 6 : 8;
   const playerTurns = turns.filter((turn) => turn.speaker === "player").length;
   useEffect(() => () => { if (timerRef.current) window.clearTimeout(timerRef.current); }, []);
 
@@ -603,7 +666,7 @@ function InitialQuiz({ onComplete, difficulty, stage }: CompleteProps) {
   const [input, setInput] = useState("");
   const [result, setResult] = useState<"" | "right" | "wrong">("");
   const [mistakes, setMistakes] = useState(0);
-  const questionCount = difficulty === 1 ? 5 : difficulty === 2 ? 8 : 12;
+  const questionCount = difficulty === 1 ? 6 : difficulty === 2 ? 9 : 12;
   const questions = rotate(initialQuestions, stage - 1).slice(0, questionCount);
   const question = questions[index];
 
@@ -663,9 +726,9 @@ const animalQuestions: Array<{ key: keyof Omit<Animal, "name" | "emoji">; text: 
 ];
 
 function TwentyQuestions({ onComplete, difficulty, stage }: CompleteProps) {
-  const animalPool = rotate(animals, stage * 2).slice(0, difficulty === 1 ? 6 : difficulty === 2 ? 9 : 12);
+  const animalPool = rotate(animals, stage * 2).slice(0, difficulty === 1 ? 8 : difficulty === 2 ? 11 : 14);
   const secret = animalPool[(stage * 7 + difficulty) % animalPool.length];
-  const questionLimit = difficulty === 1 ? 5 : difficulty === 2 ? 4 : 3;
+  const questionLimit = difficulty === 1 ? 4 : difficulty === 2 ? 3 : 3;
   const [asked, setAsked] = useState<Array<keyof Omit<Animal, "name" | "emoji">>>([]);
   const [history, setHistory] = useState<Array<{ text: string; yes: boolean }>>([]);
   const [mistakes, setMistakes] = useState(0);
@@ -738,7 +801,7 @@ function RobotMaker({ onComplete, difficulty }: CompleteProps) {
   const [saved, setSaved] = useState(false);
   const [challenge, setChallenge] = useState("");
   const canvasRef = useRef<HTMLDivElement>(null);
-  const targetParts = difficulty === 1 ? 3 : difficulty === 2 ? 5 : 8;
+  const targetParts = difficulty === 1 ? 4 : difficulty === 2 ? 6 : 9;
 
   const placeItem = (item: RobotItem, x = 50, y = 46) => {
     if (item.type === "color") {
@@ -835,7 +898,7 @@ function RobotPaletteButton({ item, selected, onSelect }: { item: RobotItem; sel
 const memorySymbols = ["🦄", "🍓", "🌈", "🐰", "🌼", "🧁", "🦋", "🍒", "🐻", "🍋", "🎀", "🌙", "🐳", "🍉", "🎵", "🚀", "🐱", "🍀", "🧸", "🎨"];
 
 function MemoryMatch({ onComplete, difficulty }: CompleteProps) {
-  const pairCount = difficulty === 1 ? 4 : difficulty === 2 ? 8 : 20;
+  const pairCount = difficulty === 1 ? 6 : difficulty === 2 ? 10 : 15;
   const makeDeck = () => memorySymbols.slice(0, pairCount).flatMap((symbol, index) => [{ id: index * 2, symbol }, { id: index * 2 + 1, symbol }]);
   const [cards, setCards] = useState(() => shuffle(makeDeck()));
   const [flipped, setFlipped] = useState<number[]>([]);
@@ -877,8 +940,8 @@ function MemoryMatch({ onComplete, difficulty }: CompleteProps) {
 }
 
 function BalloonPop({ onComplete, difficulty }: CompleteProps) {
-  const timeLimit = difficulty === 1 ? 20 : difficulty === 2 ? 15 : 12;
-  const target = difficulty === 1 ? 8 : difficulty === 2 ? 12 : 16;
+  const timeLimit = difficulty === 1 ? 14 : difficulty === 2 ? 11 : 9;
+  const target = difficulty === 1 ? 10 : difficulty === 2 ? 14 : 18;
   const [running, setRunning] = useState(false);
   const [time, setTime] = useState(timeLimit);
   const [score, setScore] = useState(0);
@@ -937,7 +1000,7 @@ function ColorLab({ onComplete, difficulty }: CompleteProps) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [mistakes, setMistakes] = useState(0);
-  const questionCount = difficulty === 1 ? 4 : difficulty === 2 ? 6 : 8;
+  const questionCount = difficulty === 1 ? 5 : difficulty === 2 ? 7 : 9;
   const questions = colorQuestions.slice(0, questionCount);
   const question = questions[index];
   const correct = picked === question.answer;
@@ -962,7 +1025,7 @@ function ColorLab({ onComplete, difficulty }: CompleteProps) {
 }
 
 function NumberTap({ onComplete, difficulty }: CompleteProps) {
-  const target = difficulty === 1 ? 10 : difficulty === 2 ? 15 : 20;
+  const target = difficulty === 1 ? 15 : difficulty === 2 ? 20 : 25;
   const makeNumberOrder = () => Array.from({ length: target }, (_, index) => ((index * 7) % target) + 1);
   const [numbers, setNumbers] = useState(makeNumberOrder);
   const [next, setNext] = useState(1);
@@ -999,7 +1062,7 @@ function CloudMaze({ onComplete, difficulty }: CompleteProps) {
   const [moves, setMoves] = useState(0);
   const [collected, setCollected] = useState<string[]>([]);
   const [message, setMessage] = useState("");
-  const gems = useMemo(() => new Set(difficulty === 1 ? [] : difficulty === 2 ? ["2-6"] : ["2-6", "4-2", "6-4"]), [difficulty]);
+  const gems = useMemo(() => new Set(difficulty === 1 ? ["2-6"] : difficulty === 2 ? ["2-6", "4-2"] : ["2-6", "4-2", "6-4"]), [difficulty]);
 
   const move = useCallback((rowDelta: number, colDelta: number) => {
     setPlayer((current) => {
@@ -1047,7 +1110,7 @@ function CloudMaze({ onComplete, difficulty }: CompleteProps) {
 
 const typingWords = ["무지개", "딸기우유", "반짝반짝", "아기토끼", "마법학교", "구름사탕", "알록달록", "해바라기", "두근두근", "초콜릿케이크", "꼬마우주비행사", "신나는보물찾기"];
 function WordTyping({ onComplete, difficulty, stage }: CompleteProps) {
-  const target = difficulty === 1 ? 6 : difficulty === 2 ? 9 : 12;
+  const target = difficulty === 1 ? 7 : difficulty === 2 ? 10 : 13;
   const wordPool = rotate(typingWords, stage - 1).slice(0, target);
   const [index, setIndex] = useState(0);
   const [input, setInput] = useState("");
@@ -1083,7 +1146,7 @@ function WordTyping({ onComplete, difficulty, stage }: CompleteProps) {
 
 const rpsChoices = [{ name: "가위", icon: "✌️" }, { name: "바위", icon: "✊" }, { name: "보", icon: "🖐️" }];
 function RockPaperScissors({ onComplete, difficulty }: CompleteProps) {
-  const targetWins = difficulty === 1 ? 3 : difficulty === 2 ? 5 : 7;
+  const targetWins = difficulty === 1 ? 4 : difficulty === 2 ? 6 : 8;
   const [round, setRound] = useState<{ player: string; cpu: string; result: string } | null>(null);
   const [wins, setWins] = useState(0);
   const [losses, setLosses] = useState(0);
@@ -1128,7 +1191,7 @@ function PatternGame({ onComplete, difficulty, stage }: CompleteProps) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [mistakes, setMistakes] = useState(0);
-  const questionCount = difficulty === 1 ? 4 : difficulty === 2 ? 6 : 8;
+  const questionCount = difficulty === 1 ? 5 : difficulty === 2 ? 7 : 9;
   const questions = rotate(patternQuestions, stage - 1).slice(0, questionCount);
   const question = questions[index];
   const correct = picked === question.answer;
@@ -1155,8 +1218,8 @@ function OddOneOut({ onComplete, difficulty, stage }: CompleteProps) {
   const [wrong, setWrong] = useState<number | null>(null);
   const [done, setDone] = useState(false);
   const [mistakes, setMistakes] = useState(0);
-  const roundCount = difficulty === 1 ? 5 : difficulty === 2 ? 7 : 10;
-  const gridCount = difficulty === 1 ? 12 : difficulty === 2 ? 16 : 20;
+  const roundCount = difficulty === 1 ? 6 : difficulty === 2 ? 9 : 12;
+  const gridCount = difficulty === 1 ? 16 : difficulty === 2 ? 20 : 25;
   const question = oddRounds[(round + stage - 1) % oddRounds.length];
   const tap = (index: number) => {
     if (index !== question.oddIndex) { setMistakes((value) => value + 1); setWrong(index); window.setTimeout(() => setWrong(null), 300); return; }
@@ -1189,7 +1252,7 @@ function EmojiRiddle({ onComplete, difficulty, stage }: CompleteProps) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [mistakes, setMistakes] = useState(0);
-  const questionCount = difficulty === 1 ? 4 : difficulty === 2 ? 7 : 10;
+  const questionCount = difficulty === 1 ? 5 : difficulty === 2 ? 8 : 10;
   const riddles = rotate(emojiRiddles, stage - 1).slice(0, questionCount);
   const q = riddles[index];
   const correct = picked === q.answer;
@@ -1211,14 +1274,14 @@ type MathProblem = { a: number; b: number; op: "+" | "−"; fruit: string; answe
 const firstMathProblem: MathProblem = { a: 3, b: 2, op: "+", fruit: "🍓", answer: 5 };
 function newMathProblem(difficulty: Difficulty): MathProblem {
   const add = Math.random() > 0.35;
-  const maxNumber = difficulty === 1 ? 8 : difficulty === 2 ? 12 : 18;
+  const maxNumber = difficulty === 1 ? 12 : difficulty === 2 ? 20 : 30;
   const a = 2 + Math.floor(Math.random() * (maxNumber - 1));
   const b = 1 + Math.floor(Math.random() * (add ? Math.max(4, maxNumber - 2) : a));
   const op = add ? "+" : "−";
   return { a, b, op, fruit: ["🍓", "🍎", "🍊", "🫐"][Math.floor(Math.random() * 4)], answer: add ? a + b : a - b };
 }
 function FruitMath({ onComplete, difficulty }: CompleteProps) {
-  const target = difficulty === 1 ? 5 : difficulty === 2 ? 8 : 12;
+  const target = difficulty === 1 ? 6 : difficulty === 2 ? 9 : 12;
   const [problem, setProblem] = useState(firstMathProblem);
   const [input, setInput] = useState("");
   const [score, setScore] = useState(0);
@@ -1294,7 +1357,7 @@ function chooseGomokuMove(board: Stone[], difficulty: Difficulty) {
   if (winning !== undefined) return winning;
   const blocking = findTactical("black");
   if (blocking !== undefined && difficulty >= 2) return blocking;
-  if (difficulty === 1) return candidates[Math.floor(Math.random() * candidates.length)];
+  if (difficulty === 1 && Math.random() < 0.35) return candidates[Math.floor(Math.random() * candidates.length)];
 
   const center = Math.floor(GOMOKU_SIZE / 2);
   return candidates
@@ -1306,7 +1369,7 @@ function chooseGomokuMove(board: Stone[], difficulty: Difficulty) {
       const attack = Math.max(...[[1, 0], [0, 1], [1, 1], [1, -1]].map(([dr, dc]) => gomokuLineLength(testWhite, index, "white", dr, dc)));
       const defense = Math.max(...[[1, 0], [0, 1], [1, 1], [1, -1]].map(([dr, dc]) => gomokuLineLength(testBlack, index, "black", dr, dc)));
       const nearby = candidates.length - Math.abs(row - center) - Math.abs(column - center);
-      return { index, score: attack * (difficulty === 3 ? 14 : 9) + defense * (difficulty === 3 ? 12 : 7) + nearby * .08 + Math.random() };
+      return { index, score: attack * (difficulty === 3 ? 15 : difficulty === 2 ? 12 : 8) + defense * (difficulty === 3 ? 14 : difficulty === 2 ? 11 : 6) + nearby * .08 + Math.random() };
     })
     .sort((a, b) => b.score - a.score)[0].index;
 }
@@ -1367,7 +1430,7 @@ function Gomoku({ onComplete, difficulty, stage }: CompleteProps) {
 
 const drawingColors = ["#ff5f8f", "#ffb942", "#5dcc7c", "#52a4f2", "#906fe3", "#4c4155"];
 function SparkleCanvas({ onComplete, difficulty }: CompleteProps) {
-  const targetStrokes = difficulty === 1 ? 3 : difficulty === 2 ? 7 : 12;
+  const targetStrokes = difficulty === 1 ? 5 : difficulty === 2 ? 9 : 14;
   const targetColors = difficulty === 1 ? 1 : difficulty === 2 ? 3 : 5;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
@@ -1428,7 +1491,7 @@ function makeSlidingPuzzle(size: number, steps: number) {
 }
 function StarPuzzle({ onComplete, difficulty }: CompleteProps) {
   const size = difficulty === 3 ? 4 : 3;
-  const scrambleSteps = difficulty === 1 ? 5 : difficulty === 2 ? 14 : 30;
+  const scrambleSteps = difficulty === 1 ? 10 : difficulty === 2 ? 22 : 40;
   const [tiles, setTiles] = useState(() => makeSlidingPuzzle(size, scrambleSteps));
   const [moves, setMoves] = useState(0);
   const solved = tiles.every((tile, index) => tile === (index + 1) % (size * size));
@@ -1452,8 +1515,8 @@ function StarPuzzle({ onComplete, difficulty }: CompleteProps) {
 
 const melodyColors = ["pink", "yellow", "mint", "purple"];
 function MelodyMemory({ onComplete, difficulty }: CompleteProps) {
-  const target = difficulty === 1 ? 5 : difficulty === 2 ? 7 : 9;
-  const pulse = difficulty === 1 ? 850 : difficulty === 2 ? 700 : 520;
+  const target = difficulty === 1 ? 6 : difficulty === 2 ? 8 : 10;
+  const pulse = difficulty === 1 ? 650 : difficulty === 2 ? 500 : 380;
   const [sequence, setSequence] = useState<number[]>([]);
   const [status, setStatus] = useState<"ready" | "showing" | "input" | "wrong">("ready");
   const [active, setActive] = useState<number | null>(null);
@@ -1499,7 +1562,7 @@ const outfitOptions = ["👗", "🥻", "🩰", "🦸‍♀️"];
 const accessoryOptions = ["🎀", "👑", "🌼", "🦋"];
 const backgroundOptions = ["#ffe3ef", "#dff7f4", "#e7e4ff", "#fff1c8"];
 function FairyDressUp({ onComplete, difficulty }: CompleteProps) {
-  const targetChoices = difficulty === 1 ? 2 : difficulty === 2 ? 3 : 4;
+  const targetChoices = difficulty === 1 ? 3 : difficulty === 2 ? 4 : 4;
   const [hair, setHair] = useState("bob");
   const [outfit, setOutfit] = useState("👗");
   const [accessory, setAccessory] = useState("🎀");
@@ -1567,7 +1630,7 @@ function EnglishSpelling({ onComplete, difficulty, stage }: CompleteProps) {
         if (next >= target) setStatus("lost");
         return Math.min(target, next);
       });
-    }, difficulty === 1 ? 3800 : difficulty === 2 ? 3000 : 2300);
+    }, Math.max(900, (difficulty === 1 ? 2800 : difficulty === 2 ? 2100 : 1600) - stage * 20));
     return () => window.clearInterval(interval);
   }, [difficulty, status, target]);
 
@@ -1666,7 +1729,7 @@ function MazeRace({ onComplete, difficulty, stage }: CompleteProps) {
         if (next >= maze.path.length - 1) setStatus("lost");
         return Math.min(maze.path.length - 1, next);
       });
-    }, difficulty === 1 ? 1700 : difficulty === 2 ? 1250 : 900);
+    }, Math.max(350, (difficulty === 1 ? 1150 : difficulty === 2 ? 850 : 600) - stage * 8));
     return () => window.clearInterval(interval);
   }, [difficulty, maze.path.length, status]);
 
@@ -1718,7 +1781,7 @@ const sceneItems = ["🌳", "🌸", "☁️", "🐦", "🍎", "🏠", "🌈", "�
 const changedItems = ["🌴", "🌼", "🌧️", "🦉", "🍐", "🏰", "🌙", "🐠", "🌵", "🐌", "⭐", "🐈", "🌹", "🎁", "🐢", "🎈", "🛴", "🐩", "🌺", "🏖️"];
 
 function SpotTheDifference({ onComplete, difficulty, stage }: CompleteProps) {
-  const target = difficulty === 1 ? 3 : difficulty === 2 ? 5 : 7;
+  const target = difficulty === 1 ? 4 : difficulty === 2 ? 6 : 8;
   const scene = useMemo(() => rotate(sceneItems, stage * 3), [stage]);
   const differences = useMemo(() => {
     const random = seededRandom(stage * 3571 + difficulty * 97);
@@ -1742,7 +1805,7 @@ function SpotTheDifference({ onComplete, difficulty, stage }: CompleteProps) {
         if (next >= target) setStatus("lost");
         return Math.min(target, next);
       });
-    }, difficulty === 1 ? 3600 : difficulty === 2 ? 2700 : 2100);
+    }, Math.max(900, (difficulty === 1 ? 2500 : difficulty === 2 ? 1900 : 1400) - stage * 15));
     return () => window.clearInterval(interval);
   }, [difficulty, status, target]);
 

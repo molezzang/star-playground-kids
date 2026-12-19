@@ -1,6 +1,6 @@
 # 별별놀이터
 
-아이들이 컴퓨터와 겨루는 게임 모음 사이트예요. 게임 23개, 게임마다 30단계가 있어요.
+아이들이 컴퓨터와 겨루는 게임 모음 사이트예요. 게임 27개(스포츠 4개 포함), 게임마다 30단계가 있어요. 단계가 올라갈수록 시간 제한이 짧아져요.
 
 **바로 놀기:** https://molezzang.github.io/star-playground-kids/
 
@@ -20,6 +20,7 @@ npm run dev
 ## 구조
 
 - `app/page.tsx` — 게임 허브와 게임들
+- `app/sports.tsx` — 스포츠 게임 (승부차기, 농구 슛, 홈런 더비, 에어하키)
 - `app/ranking.tsx` — 닉네임 등록과 순위표 (Supabase)
 - `supabase/leaderboard.sql` — 순위표 DB 설정 (Supabase SQL Editor에서 실행)
 - `app/store/` — 별별 추천상점 (놀이 아이디어 목록)
